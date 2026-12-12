@@ -8,7 +8,7 @@
 // GET  /api/admin?filter=…         管理：列出留言（需 Authorization: Bearer ADMIN_TOKEN）
 // POST /api/admin                  管理：{id, action: hide|show|delete}
 
-const NAME_MAX = 20, BODY_MIN = 2, BODY_MAX = 300, HIDE_AT = 3;
+const BODY_MIN = 2, BODY_MAX = 300, HIDE_AT = 3;
 const LIMITS = { comment: [[3, 10 * 60e3], [20, 24 * 3600e3]], report: [[20, 24 * 3600e3]] };
 
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
@@ -95,7 +95,7 @@ export async function onRequest(context) {
     if (path === 'comments' && method === 'GET') {
       const q = Number(new URL(request.url).searchParams.get('q'));
       if (!validQ(q)) return fail('題號不正確');
-      const { results } = await env.DB.prepare('SELECT id, name, body, ts FROM comments WHERE q=? AND hidden=0 ORDER BY ts DESC LIMIT 100').bind(q).all();
+      const { results } = await env.DB.prepare('SELECT id, body, ts FROM comments WHERE q=? AND hidden=0 ORDER BY ts DESC LIMIT 100').bind(q).all();
       return json({ items: results });
     }
     if (path === 'comments' && method === 'POST') {
@@ -103,13 +103,13 @@ export async function onRequest(context) {
       const d = await readBody(request);
       if (!d) return fail('格式不正確');
       const q = Number(d.q);
-      const name = clean(d.name).slice(0, NAME_MAX) || '匿名駕駛';
+      const name = '匿名'; // 強制匿名，不收暱稱
       const body = clean(d.body, true);
       if (!validQ(q)) return fail('題號不正確');
       if (body.length < BODY_MIN) return fail('留言太短了');
       if (body.length > BODY_MAX) return fail(`留言最多 ${BODY_MAX} 字`);
-      if (LINK.test(body) || LINK.test(name)) return fail('留言不能包含網址');
-      if (EMAIL.test(body) || PHONE.test(body) || LINE.test(body) || EMAIL.test(name) || PHONE.test(name)) return fail('為了保護你，請不要留下 email、電話或聯絡方式');
+      if (LINK.test(body)) return fail('留言不能包含網址');
+      if (EMAIL.test(body) || PHONE.test(body) || LINE.test(body)) return fail('為了保護你，請不要留下 email、電話或聯絡方式');
       if (!(await verifyTurnstile(d.token, request, env))) return fail('人機驗證沒有通過，請再試一次', 403);
       const h = await visitorHash(request, env);
       if (await overLimit(env, h, 'comment')) return fail('留言太頻繁了，請稍後再試', 429);
@@ -117,7 +117,7 @@ export async function onRequest(context) {
       const r = await env.DB.prepare('INSERT INTO comments (q, name, body, ts) VALUES (?, ?, ?, ?)').bind(q, name, body, ts).run();
       await hit(env, h, 'comment');
       context.waitUntil(sweep(env));
-      return json({ item: { id: r.meta.last_row_id, name, body, ts } }, 201);
+      return json({ item: { id: r.meta.last_row_id, body, ts } }, 201);
     }
     if (path === 'report' && method === 'POST') {
       if (!sameOrigin(request)) return fail('來源不正確', 403);

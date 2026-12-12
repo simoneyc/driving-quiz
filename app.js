@@ -58,7 +58,7 @@ const ROUTES={home:{area:'home'},
  'note-table':{area:'note',t:'速查表'},'note-num':{area:'note',t:'數字整理'},'note-pun':{area:'note',t:'吊扣・吊銷'},
  practice:{area:'practice',t:'自選練習'},exam:{area:'practice',t:'模擬考'},
  history:{area:'me',t:'測驗紀錄'},wrong:{area:'me',t:'錯題本'},star:{area:'me',t:'收藏'},about:{area:'me',t:'關於本站'}};
-const PAGE_SUB={'note-table':'罰鍰・駕照・牌照一表看完','note-num':'年齡・距離・速度・時長・金額・時間','note-pun':'吊扣・吊銷・沒入分類整理',practice:'自選範圍，答完馬上看對錯',exam:'45 題選擇題＋5 題影片題',history:'只存在這台裝置',wrong:'最近一次答錯的題',star:'你點過 ★ 的題',about:''};
+const PAGE_SUB={'note-table':'罰鍰・駕照・牌照','note-num':'年齡・距離・時間・金額','note-pun':'吊扣・吊銷・沒入',practice:'答完馬上看對錯',exam:'45 選擇＋5 影片',history:'存在這台裝置',wrong:'最近答錯的題',star:'點過 ★ 的題',about:'非官方整理'};
 const LEGACY={pen:'bank-pen',crim:'bank-crim',img:'bank-img',other:'bank-other',table:'note-table',num:'note-num',pun:'note-pun',quiz:'practice'};
 const route=()=>{let h=(location.hash||'').slice(1);if(LEGACY[h])h=LEGACY[h];return ROUTES[h]?h:'home'};
 
@@ -95,14 +95,14 @@ const homeView=()=>{
  <div class="card span2 wide"><div class="ch">${IC.table}題庫分類<span class="tot num">1100 題</span></div>
   <div class="seg">${CATS.map(c=>`<i style="--c:${c.c};flex:${Math.max(secCount(c.id),8)}"></i>`).join('')}</div>
   <div class="route">${CATS.map(c=>`<a href="#bank-${c.id}"><span class="lane" style="--c:${c.c}"></span><b>${c.t}</b><span class="num">${secCount(c.id)}</span><span class="chev">›</span></a>`).join('')}</div></div>
- <div class="card"><div class="ch">${IC.num}重點整理</div><div class="cs">把容易混的規定排在一起</div>
+ <div class="card"><div class="ch">${IC.num}重點整理</div><div class="cs">易混規定一次看</div>
   <div class="mini"><a href="#note-num"><span class="num">${rowCount(NUM)}</span><span>數字整理</span></a><a href="#note-pun"><span class="num">${rowCount(PUN)}</span><span>吊扣・吊銷</span></a><a href="#note-table"><span class="num">${qtCount()}</span><span>速查表</span></a></div></div>
- <div class="card"><div class="ch">${IC.bolt}練習</div><div class="cs">自選範圍，答完馬上看對錯</div>
-  <div class="big" style="--c:var(--cy)">10<small>題・今日任務</small></div><div class="cs">數字＋吊扣吊銷，最容易混的兩類</div>
-  <button class="pill solid" type="button" data-act="mission">開始任務</button><a class="pill" href="#practice">自選範圍 ›</a></div>
- <a class="card" href="#wrong"><div class="ch">${IC.wrong}錯題本</div><div class="big" style="--c:var(--red)">${w}<small>題</small></div><div class="cs">答錯自動加入，答對就移出</div></a>
- <a class="card" href="#star"><div class="ch">${IC.star}收藏</div><div class="big" style="--c:var(--amb)">${star.size}<small>題</small></div><div class="cs">在題目右上角點 ★</div></a>
- <a class="card span2" href="#history"><div class="ch">${IC.hist}測驗紀錄<span class="tot num">${hist.length} 筆</span></div><div class="spark">${spark(ex)}</div><div class="cs">${ex.length?'最近 '+Math.min(ex.length,12)+' 次模擬考分數，虛線是 85 分':'考過模擬考後，這裡會畫出分數走勢'}</div></a>
+ <div class="card"><div class="ch">${IC.bolt}練習</div><div class="cs">答完馬上看對錯</div>
+  <div class="big" style="--c:var(--cy)">10<small>題</small></div><div class="cs">數字＋吊扣吊銷</div>
+  <button class="pill solid" type="button" data-act="mission">開始今日任務</button><a class="pill" href="#practice">自選範圍 ›</a></div>
+ <a class="card" href="#wrong"><div class="ch">${IC.wrong}錯題本</div><div class="big" style="--c:var(--red)">${w}<small>題</small></div><div class="cs">答對就移出</div></a>
+ <a class="card" href="#star"><div class="ch">${IC.star}收藏</div><div class="big" style="--c:var(--amb)">${star.size}<small>題</small></div><div class="cs">點題目的 ★</div></a>
+ <a class="card span2" href="#history"><div class="ch">${IC.hist}測驗紀錄<span class="tot num">${hist.length} 筆</span></div><div class="spark">${spark(ex)}</div><div class="cs">${ex.length?'最近 '+Math.min(ex.length,12)+' 次・虛線 85 分及格':'考完模擬考就會畫出走勢'}</div></a>
  </section>
  <div class="links"><button type="button" data-act="theme">${isDark()?IC.sun:IC.moon}${isDark()?'淺色模式':'深色模式'}</button><a href="#about">${IC.info}關於本站</a><a href="https://www.thb.gov.tw/News_Download.aspx?n=284&amp;sms=12823" target="_blank" rel="noopener noreferrer">${IC.dl}官方題庫</a></div>
  <p class="hfoot">非官方整理・內容以公路局最新題庫為準</p>`};
@@ -116,7 +116,7 @@ const spark=ex=>{const pts=ex.slice(0,12).reverse();const W=300,H=56;
  return svg+'</svg>'};
 
 // ---------- 題庫分類 ----------
-const INTRO={vid:'危險感知影片題。正式考試會從這 10 題抽 5 題，看完影片再作答。',pen:'依違規類型分組，標籤是正確答案提到的處分。',crim:'刑事責任題。',img:'有圖的題目，加上手勢文字題。',other:'依官方分類排列。'};
+const INTRO={vid:'正式考試從這 10 題抽 5 題。',pen:'標籤是正確答案提到的處分。',crim:'刑事責任相關題目。',img:'圖片題與手勢題。',other:'依官方分類排列。'};
 const bankView=sec=>{
  const term=qs.value.trim(),so=starBtn.getAttribute('aria-pressed')==='true';
  const s=D.sections.find(x=>x.id===sec);let html=`<p class="intro">${INTRO[sec]}</p>`,total=0;
@@ -320,11 +320,10 @@ const openComments=n=>{const x=D.q[n];if(!x)return;
  const d=document.createElement('div');d.className='sheetwrap';
  d.innerHTML=`<div class="sheet panel" role="dialog" aria-modal="true" aria-label="留言"><div class="sh2"><b>${esc(x.code||'第 '+x.n+' 題')}・討論</b><button class="x" type="button" data-close aria-label="關閉">✕</button></div>
  <p class="sq"></p><div class="clist"><p class="intro">讀取中…</p></div>
- <form class="cform"><input id="cname" maxlength="20" placeholder="暱稱（可不填）" autocomplete="nickname"><textarea id="cbody" maxlength="300" rows="3" placeholder="分享你的記法或理解，最多 300 字。請勿留下網址或聯絡方式。" required></textarea><div class="ts"></div><div class="crow"><small class="cmsg"></small><span class="cnt num">0/300</span><button class="go" type="submit">送出</button></div></form>
- <p class="rule">留言公開可見，請友善討論。被檢舉 3 次會自動隱藏。</p></div>`;
+ <form class="cform"><textarea id="cbody" maxlength="300" rows="3" placeholder="分享你的記法或理解，最多 300 字。請勿留下網址或聯絡方式。" required></textarea><div class="ts"></div><div class="crow"><small class="cmsg"></small><span class="cnt num">0/300</span><button class="go" type="submit">送出</button></div></form>
+ <p class="rule">全部匿名顯示・請友善討論・被檢舉 3 次自動隱藏</p></div>`;
  d.querySelector('.sq').textContent=x.s;
- const name=d.querySelector('#cname'),body=d.querySelector('#cbody'),msg=d.querySelector('.cmsg'),cnt=d.querySelector('.cnt'),list=d.querySelector('.clist'),form=d.querySelector('.cform');
- name.value=store.get('drv-name','');
+ const body=d.querySelector('#cbody'),msg=d.querySelector('.cmsg'),cnt=d.querySelector('.cnt'),list=d.querySelector('.clist'),form=d.querySelector('.cform');
  let token='',wid=null;
  const close=()=>{d.remove();document.body.classList.remove('noscroll');if(wid!==null&&window.turnstile)try{turnstile.remove(wid)}catch(e){}};
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close();const r=e.target.closest('[data-rep]');if(r&&!r.disabled){const id=+r.dataset.rep;r.disabled=true;r.textContent='已檢舉';reported.add(id);store.set('drv-reported',[...reported]);fetch('/api/report',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})}).catch(()=>{})}});
@@ -332,15 +331,15 @@ const openComments=n=>{const x=D.q[n];if(!x)return;
  body.addEventListener('input',()=>{cnt.textContent=body.value.length+'/300'});
  const paint=items=>{list.innerHTML=items.length?'':'<p class="intro">還沒有人留言，來當第一個吧。</p>';
   for(const c of items){const el=document.createElement('div');el.className='cm';el.innerHTML='<div class="cmh"><b></b><small></small><button class="rep" type="button"></button></div><p></p>';
-   el.querySelector('b').textContent=c.name;el.querySelector('small').textContent=ago(c.ts);el.querySelector('p').textContent=c.body;
+   el.querySelector('b').textContent='匿名';el.querySelector('small').textContent=ago(c.ts);el.querySelector('p').textContent=c.body;
    const rb=el.querySelector('.rep');rb.dataset.rep=c.id;rb.textContent=reported.has(c.id)?'已檢舉':'檢舉';rb.disabled=reported.has(c.id);list.appendChild(el)}};
  let items=[];
  fetch('/api/comments?q='+n).then(r=>r.ok?r.json():Promise.reject()).then(j=>{items=j.items||[];paint(items)}).catch(()=>{list.innerHTML='<p class="intro">留言暫時讀不到，請稍後再試。</p>'});
  if(SITEKEY)loadTurnstile().then(()=>{wid=turnstile.render(d.querySelector('.ts'),{sitekey:SITEKEY,theme:isDark()?'dark':'light',callback:t=>{token=t},'expired-callback':()=>{token=''}})}).catch(()=>{msg.textContent='人機驗證載入失敗，請重新整理'});
  form.addEventListener('submit',e=>{e.preventDefault();const b=body.value.trim();if(b.length<2){msg.textContent='留言太短了';return}
   if(SITEKEY&&!token){msg.textContent='請先完成人機驗證';return}
-  const btn=form.querySelector('button[type=submit]');btn.disabled=true;msg.classList.remove('ok');msg.textContent='送出中…';store.set('drv-name',name.value.trim());
-  fetch('/api/comments',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:n,name:name.value,body:b,token})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'送出失敗');return j})
+  const btn=form.querySelector('button[type=submit]');btn.disabled=true;msg.classList.remove('ok');msg.textContent='送出中…';
+  fetch('/api/comments',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:n,body:b,token})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'送出失敗');return j})
   .then(j=>{items.unshift(j.item);paint(items);body.value='';cnt.textContent='0/300';msg.textContent='已送出';msg.classList.add('ok');CM.counts[n]=(CM.counts[n]||0)+1;document.querySelectorAll(`[data-cmt="${n}"]`).forEach(b=>{let s=b.querySelector('.num');if(!s){s=document.createElement('span');s.className='num';b.appendChild(s)}s.textContent=CM.counts[n]})})
   .catch(err=>{msg.textContent=err.message})
   .finally(()=>{btn.disabled=false;token='';if(wid!==null&&window.turnstile)try{turnstile.reset(wid)}catch(e){}})});

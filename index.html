@@ -30,6 +30,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:140px}
+p,.cs,.intro,small{text-wrap:pretty}
+.mini a span,.pill,.big small{white-space:nowrap}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:radial-gradient(1000px 520px at 85% -10%,light-dark(rgba(7,121,179,.13),rgba(63,211,255,.14)),transparent 60%),radial-gradient(700px 420px at -10% 30%,light-dark(rgba(91,69,209,.08),rgba(165,151,255,.10)),transparent 60%),linear-gradient(light-dark(rgba(12,60,100,.05),rgba(120,200,255,.045)) 1px,transparent 1px),linear-gradient(90deg,light-dark(rgba(12,60,100,.05),rgba(120,200,255,.045)) 1px,transparent 1px);background-size:auto,auto,32px 32px,32px 32px;background-attachment:fixed}
 button,input{font:inherit;color:inherit}
 img{max-width:100%}
@@ -49,7 +51,9 @@ a{color:inherit}
 .logo{width:34px;height:34px;flex:none}
 .logo[hidden],.back[hidden]{display:none}
 .brand h1{margin:0;font-size:17px;line-height:1.25;font-weight:800}
-.brand h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.brand h1{flex:1;min-width:0}
+.brand h1>span,.brand h1 small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand h1 small{font-size:12px;font-weight:500;color:var(--mute)}
 .back{width:42px;height:42px;border-radius:12px;border:1px solid var(--edge);background:var(--panel);display:grid;place-items:center;flex:none;color:var(--ink)}
 .back[hidden],.logo[hidden]{display:none}
 .back svg{width:22px;height:22px}
@@ -137,6 +141,7 @@ main{max-width:980px;margin:0 auto;padding:16px max(4vw,16px) calc(40px + env(sa
 .mini a:first-child{border-top:0}
 .mini .num{font-size:24px;color:var(--vio);min-width:2.2em}
 .mini span{font-size:15px;font-weight:700}
+@media(max-width:400px){.mini a{gap:6px}.mini .num{font-size:20px;min-width:1.8em}.mini span{font-size:14px}}
 .pill{margin-top:auto;align-self:flex-start;border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:14px;cursor:pointer;background:var(--cysoft);color:var(--cy);text-decoration:none;display:inline-flex;align-items:center}
 .pill.solid{background:linear-gradient(100deg,var(--cy),var(--vio));color:var(--onacc)}
 .spark{height:56px;margin:4px 0 0}
