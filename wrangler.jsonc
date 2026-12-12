@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers 設定。name 必須和 Cloudflare 上的 Worker 名稱一樣
+  "name": "driving-quiz",
+  "main": "src/index.js",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+  // 建好 D1 資料庫後，在這裡加上：
+  // "d1_databases": [{ "binding": "DB", "database_name": "driving-quiz-comments", "database_id": "…" }]
+}

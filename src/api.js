@@ -1,5 +1,5 @@
-// 留言 API（Cloudflare Pages Functions）
-// 需要的設定：D1 綁定 DB；環境變數 TURNSTILE_SECRET、ADMIN_TOKEN、RL_SALT（建議）
+// 留言 API（Cloudflare Workers）
+// 需要的設定：D1 綁定 DB；Secrets：TURNSTILE_SECRET、ADMIN_TOKEN、RL_SALT
 //
 // GET  /api/counts                 各題留言數
 // GET  /api/comments?q=題號        某題的留言
@@ -80,9 +80,8 @@ async function isAdmin(request, env) {
   return diff === 0;
 }
 
-export async function onRequest(context) {
-  const { request, env, params } = context;
-  const path = (params.path || []).join('/');
+export async function handleApi(request, env, ctx) {
+  const path = new URL(request.url).pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   const method = request.method;
   if (!env.DB) return fail('留言功能尚未設定', 503);
   try {
@@ -116,7 +115,7 @@ export async function onRequest(context) {
       const ts = Date.now();
       const r = await env.DB.prepare('INSERT INTO comments (q, name, body, ts) VALUES (?, ?, ?, ?)').bind(q, name, body, ts).run();
       await hit(env, h, 'comment');
-      context.waitUntil(sweep(env));
+      ctx.waitUntil(sweep(env));
       return json({ item: { id: r.meta.last_row_id, body, ts } }, 201);
     }
     if (path === 'report' && method === 'POST') {
