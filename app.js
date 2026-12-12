@@ -1,435 +1,228 @@
 {
-const TABS=[{id:'quiz',t:'練習作答'},{id:'table',t:'速查表'},{id:'num',t:'數字整理'},{id:'pun',t:'吊扣・吊銷'},{id:'pen',t:'罰鍰與處分'},{id:'crim',t:'刑責'},{id:'img',t:'圖形・手勢'},{id:'other',t:'其他觀念題'}];
-const BCLS={'罰鍰':'b0','記點':'b0','講習':'b0','吊扣駕照':'b3','吊銷駕照':'b2','終身不得考領':'b2','吊扣牌照':'b1','吊銷牌照':'b2','沒入車輛':'b2','沒入器物':'b1','移置保管':'b1','刑責':'b2'};
-// 速查表：[違規, 罰鍰, 駕照, 牌照・車輛・其他, 題號]
-const QT=[
-['酒駕・毒駕・拒測',[
-['酒測標準','','','吐氣酒精濃度不得達每公升 0.15 毫克',[85]],
-['酒駕初犯','3萬6千–15萬','吊扣 1–2 年','吊扣牌照 2 年、移置保管',[20,53,74,80,70,25]],
-['酒駕＋載未滿 12 歲兒童','3萬6千–15萬','吊扣 2–4 年','',[28]],
-['10 年內第 2 次酒駕','15萬（最高額）','吊銷','移置保管、講習',[47,75,33,23]],
-['10 年內第 3 次以上','前次罰鍰＋9萬','吊銷','公布姓名',[21]],
-['拒絕酒測','18萬','吊銷','移置保管、講習',[17,22,29,42,77]],
-['毒駕拒絕檢測','27萬','','',[39]],
-['毒駕初犯或拒檢','','吊銷','車輛沒入',[82]],
-['酒駕致人重傷或死亡','','吊銷，終身不得考領','另依刑法處罰',[27,44,62]],
-['營業大客車酒駕','','吊銷，4 年內不得考領','',[90]],
-['車主明知酒駕不禁止','罰鍰','','吊扣牌照',[78]],
-['車主明知毒駕不禁止','罰鍰','','沒入車輛',[34]],
-['開別人的車酒駕','','','一樣吊扣牌照',[32]],
-['同車乘客（18 歲以上未滿 70 歲）','乘客也罰','','未滿 18 歲、70 歲以上免罰',[18,26,35]],
-['酒駕吊銷後重考','','','須用酒精鎖 1 年；不依規定駕駛則移置保管',[15,16,159]]]],
-['超速・危險駕駛',[
-['超速 40 km/h 以上','6,000–36,000','當場禁止駕駛','',[71,89]],
-['高快速公路閃燈、按喇叭逼車','3,000–6,000','','',[11]],
-['高快速公路未保持安全距離','3,000–6,000','因而致人死亡：吊銷','',[780,823]],
-['蛇行','罰鍰','因而肇事：吊銷','吊扣牌照 6 個月、講習',[81,913,38]],
-['兩車以上競駛競技','3萬–9萬','吊銷','吊扣牌照 6 個月',[76]],
-['拆除消音器','罰鍰','1 年內再犯：吊扣 6 個月','吊扣牌照 6 個月',[263,100]],
-['聽到消防車、救護車不避讓','6,000–3萬','吊銷','吊扣牌照 6 個月',[243]],
-['不避讓緊急車輛且致人死傷','1萬–10萬','吊銷','吊銷牌照',[244]]]],
-['行人・路口・闖紅燈',[
-['不停讓行人','1,200–6,000','記點、講習','',[568,457]],
-['不讓白手杖、導盲犬的視障者','2,400–7,200','','',[467]],
-['不停讓行人致人受傷','18,000–36,000','吊扣 1–2 年','講習；刑責加重至 1/2',[464,569,72,470]],
-['闖紅燈','1,800–5,400','記 3 點','',[558,559]],
-['捷運共用路口闖紅燈','3,600–10,800','記點','',[564]],
-['捷運共用路口紅燈右轉','1,200–3,600','','',[512]],
-['闖紅燈致人重傷','依闖紅燈處罰','另吊扣 3–6 個月','',[302]],
-['塞車仍駛入路口','600–1,200','','',[497]],
-['左轉不讓直行、搶先左轉','600–1,800','','',[587,588]],
-['行人不依號誌穿越','行人罰 500','','',[448]]]],
-['鐵路平交道',[
-['平交道上超車、迴車、倒車、臨停、停車','15,000–90,000','吊扣 1 年','',[148,149,360]],
-['闖越平交道','罰鍰','吊扣','講習',[361,354]]]],
-['肇事・逃逸',[
-['無人傷亡，未依規定處置','1,000–3,000','','',[230,963]],
-['無人傷亡，逃逸','1,000–3,000','吊扣 1–3 個月','',[168,342,919]],
-['無人傷亡，車能開卻不移置','600–1,800','','',[239,960,936]],
-['違規肇事致人重傷','罰鍰','吊扣 3–6 個月','',[190]],
-['違規肇事致人死亡','','吊銷','',[341]],
-['肇事致人重傷或死亡而逃逸','','吊銷，終身不得考領','致死案吊銷滿 12 年可申請考照',[282,327,396]],
-['抗拒警察取締致人傷亡','罰鍰','吊銷，終身不得考領','',[289]],
-['逃避過路費致收費員傷亡','','吊銷','',[274]],
-['逃逸案車主無故不到場說明','','','吊扣牌照',[368]]]],
-['安全帶・兒童・手機',[
-['一般道路未繫安全帶','1,500（罰駕駛）','','',[245]],
-['高快速公路未繫安全帶','3,000–6,000（罰駕駛）','','',[374]],
-['計程車已告知，乘客仍不繫','罰乘客','','',[412]],
-['幼童沒坐安全椅','1,500–3,000','','',[308,86]],
-['6 歲以下兒童單獨留在車內','3,000','','講習 4 小時',[87,88]],
-['手持手機','3,000','','',[73]],
-['手持香菸影響他人','1,200','','',[40]]]],
-['無照・駕照・牌照',[
-['無照駕駛小型車','36,000–60,000','','',[594]],
-['無照駕駛大貨車、大客車、聯結車','罰鍰','當場禁止駕駛','',[373]],
-['小型車駕照開大客車、大貨車、聯結車','車主、駕駛各 4萬–8萬','','吊扣牌照',[240]],
-['駕照吊扣期間開車','36,000–60,000','吊銷','移置保管',[356]],
-['駕照借人／讓無照者開自己的車','','吊扣','',[51,213,326]],
-['汽車駕照騎重型機車','罰鍰','禁止行駛','',[164]],
-['託人代考','','註銷，5 年內不得報考','',[336]],
-['利用汽車犯罪，判有期徒刑確定','','吊銷','',[283]],
-['牌照借他車／用他車牌照','罰鍰','','吊銷牌照',[358]],
-['偽造、變造、矇領牌照','罰鍰','','扣繳牌照、移置保管',[353]],
-['領了號牌卻不懸掛','罰鍰','','吊銷牌照、移置保管',[691]],
-['定期檢驗逾期 1 個月以上','罰鍰','','吊扣牌照',[325]],
-['3 個月內違規記次 3 次','','','吊扣牌照 1 個月',[200]],
-['連續駕車超過 8 小時（歸責車主）','','','吊扣牌照 3 個月',[48]],
-['拼裝車、報廢車上路','罰鍰','','沒入車輛',[372]],
-['併排停車','1,800–3,000','','',[377]]]],
-['記點・講習・重考',[
-['1 年內記點達 12 點','','吊扣','講習',[52,167]],
-['2 年內被吊扣 2 次後再記點','','吊銷','',[362]],
-['不參加講習','1,800','逾期 6 個月仍不去：吊扣','',[378]],
-['1 年內闖紅燈 3 次','','','矯正講習；營業大型車 2 次就要',[452,453]],
-['終身不得考領者重新考照','','','先上 2.5 天共 18 小時講習',[258]]]],
-['裝載',[
-['地磅 5 公里內未依指示過磅','9萬','','可強制過磅',[861]],
-['超載','級距累進罰鍰','','',[859]]]]
-];
-const ST='drv-star-v1';
-let star=new Set();
-try{star=new Set(JSON.parse(localStorage.getItem(ST)||'[]'))}catch(e){}
-const saveStar=()=>{try{localStorage.setItem(ST,JSON.stringify([...star]))}catch(e){}};
+// ---------- 基本工具 ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mmss=s=>{s=Math.max(0,Math.round(s));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const K=['(1)','(2)','(3)'];
+const main=document.getElementById('main'),subEl=document.getElementById('sub'),ctl=document.getElementById('ctl'),qs=document.getElementById('qs');
+const hideBtn=document.getElementById('hide'),starBtn=document.getElementById('staronly');
 let D=null,where={};
-const main=document.getElementById('main'),tabsEl=document.getElementById('tabs'),qs=document.getElementById('qs');
-const card=n=>{const x=D.q[n];const k=['(1)','(2)','(3)'];
-return `<article class="q" id="q-${x.n}" data-n="${x.n}"><div class="qh"><span class="no">第 ${x.n} 題</span>${x.b.map(b=>`<span class="b ${BCLS[b]||'b0'}">${esc(b)}</span>`).join('')}<button class="star" data-star="${x.n}" aria-pressed="${star.has(x.n)}" aria-label="標記不熟">★</button></div>${x.img.map(i=>`<img class="pic" loading="lazy" src="${esc(i)}" alt="第${x.n}題圖示">`).join('')}<p class="stem">${esc(x.s)}</p><ol class="op">${x.o.map((o,i)=>`<li data-k="${k[i]}"${i+1===x.a?' class="ok"':''}>${esc(o)}</li>`).join('')}</ol><div class="cat">${esc(x.arch)}｜${esc(x.cat)}</div></article>`};
-const tableView=()=>`<p class="intro">金額單位：新臺幣元。點題號跳到原題。</p>`+QT.map(([g,rows])=>`<div class="grp"><h2>${esc(g)}</h2></div><div class="tb"><table><thead><tr><th>違規</th><th>罰鍰</th><th>駕照</th><th>牌照・車輛・其他</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}<div>${r[4].map(n=>`<button class="ref" data-go="${n}">${n}</button>`).join('')}</div></td><td data-l="罰鍰">${esc(r[1])}</td><td data-l="駕照">${esc(r[2])}</td><td data-l="牌照・其他">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`).join('')+`<p class="note">第 243 題與第 244 題對「不避讓緊急車輛」的寫法不同：243 題正確選項含吊銷駕照、吊扣牌照 6 個月；244 題正確選項是未肇事只罰 6,000–3萬、致人死傷才罰 1萬–10萬並吊銷駕照及牌照。考試時依各題選項作答。</p><div class="grp"><h2>刑責重點</h2><span>5 題</span></div><div class="tb"><table><thead><tr><th>情況</th><th>刑責</th><th></th><th></th></tr></thead><tbody>${[['無照駕駛或酒駕致人傷亡','加重其刑至 1/2',[79]],['行經行人穿越道不讓行人致人傷亡','加重其刑至 1/2',[72,470]],['依規定行駛，行人或慢車擅自進入快車道致人傷亡','減輕其刑',[369]],['因疏忽致人死傷','刑事及民事責任都要負',[286]]].map(r=>`<tr><td>${esc(r[0])}<div>${r[2].map(n=>`<button class="ref" data-go="${n}">${n}</button>`).join('')}</div></td><td data-l="刑責">${esc(r[1])}</td><td></td><td></td></tr>`).join('')}</tbody></table></div>`;
-// 數字整理：[分類, 說明, 列]；列 = [數字, 規定, 題號] 或 ['#', 小標]
-const NUM=[
-['年齡','跟「幾歲」有關的規定。',[
-['6 歲以下','兒童不可單獨留在車內，違者罰 3,000 元並上 4 小時講習',[87,88,207]],
-['4 歲以上','大客車走高快速公路，4 歲以上乘客都要繫安全帶',[768]],
-['未滿 12 歲','酒駕時車上載未滿 12 歲兒童：吊扣駕照加重為 2–4 年',[28]],
-['18–未滿 70 歲','酒駕的同車乘客要連坐受罰；未滿 18 歲或滿 70 歲免罰',[18,26,35]],
-['未滿 60 歲','職業駕照每 3 年審驗 1 次',[169,220,330]],
-['68 → 70 歲','小型車職業駕照最多延到 70 歲；68 歲起須前一年無吊扣、體檢與認知測驗合格，每年換發',[226,255]]]],
-['距離','公尺、公分、公釐。',[
-['#','路口・轉彎・行人'],
-['30 公尺','轉彎前（左轉、右轉都一樣）要在路口 30 公尺前打方向燈、換到轉彎車道',[7,478,504,614,626,833,847]],
-['3 公尺','與行人穿越道上的行人至少保持 3 公尺；紅燈停等時車頭離行人穿越道至少 3 公尺（約 4 條枕木紋）',[507,458,1089,1090]],
-['3–6 公尺','沒有看守、沒有遮斷器的平交道，在軌道外 3–6 公尺前停、看、聽',[166]],
-['#','停車'],
-['10 公尺','交岔路口、公車招呼站 10 公尺內不得臨時停車',[803]],
-['5 公尺','消防栓、消防車出入口 5 公尺內不得臨時停車',[344]],
-['40 公分','停車時輪胎離路邊不得超過 40 公分',[405]],
-['60 公分','臨時停車時輪胎離路邊不得超過 60 公分',[406,647]],
-['#','超車・會車・跟車'],
-['0.5 公尺','超車時與前車左側保持半公尺以上；會車間隔不得少於半公尺',[699,839,801]],
-['時速 ÷ 2','小型車在高快速公路的安全距離（公尺）：時速 70 → 35 公尺、90 → 45 公尺、100 → 50 公尺',[751,382,749,229,634]],
-['大型車','高快速公路：時速 90 → 70 公尺、時速 100 → 80 公尺',[634,229]],
-['50 / 100 公尺','4 公里以上長隧道：小型車保持 50 公尺、大型車 100 公尺',[819,825]],
-['20 公尺','長隧道內塞車、時速低於 20 或停止時仍要保持 20 公尺',[820]],
-['100 公尺','夜間跟車或會車在 100 公尺內要用近光燈',[852]],
-['#','故障標誌（三角牌）放車後多遠'],
-['5–30 公尺','時速 40 公里以下的路段',[931,911,642]],
-['30–100 公尺','時速超過 40 公里的路段',[916,642]],
-['50 公尺','最高速限 50–60 公里的路段發生事故',[955]],
-['100 公尺','高速公路、快速公路、隧道內、大型重機在快速公路故障（第 893 題的正確選項寫 50–100 公尺）',[888,890,891,899,968,950,893]],
-['100 公尺','載危險物品的車，在橋樑、隧道、火場 100 公尺內嚴禁停車',[876]],
-['#','裝載・車輛'],
-['2.85 公尺','小貨車裝載高度上限；小型車全高上限（也不得超過車寬 1.5 倍）',[864,1087]],
-['1.6 mm','輪胎胎紋低於 1.6 mm（或磨到磨耗指示點）就要換',[970,1088]],
-['5 公里','地磅前 5 公里內未依指示過磅，罰 9 萬',[861]],
-['6 公里','超速可連續開單：相距 6 公里以上，或隔 6 分鐘，或過 1 個路口（隧道內除外）',[365,376]],
-['2 km','出口預告標誌寫 2 km，表示離出口還有 2,000 公尺',[251]],
-['10 公分','路寬變更線的線寬與間隔',[720]]]],
-['速度','時速（公里）。',[
-['15','看到平交道標誌或標線，降到時速 15 以下',[789]],
-['30','沒劃車道線、行車分向線或分向限制線的道路',[787,483]],
-['40','有快慢車道分隔線的慢車道（沒有速限標誌時）',[710,483]],
-['40','出口匝道速限標誌常見 40',[683]],
-['低於 40','高快速公路遇濃霧、大雨等能見度很低時，或暫停路肩並開危險警告燈',[195,386]],
-['50','沒有速限標誌的一般道路、郊區道路',[741,821,483]],
-['60','在高速公路車速達不到 60，要從最近交流道離開',[806]],
-['低於 80','速限 90 以上的高速公路路段，時速低於 80 的小型車要走外側車道',[381,729]],
-['80–90','小客車在高速公路最省油的時速',[394]],
-['超速 40 以上','罰 6,000–36,000 元並當場禁止駕駛',[71,89]],
-['30 → 50','撞擊時速從 30 提高到 50，被撞者死亡率由約 10% 升到約 80%',[316]],
-['看標誌','高快速公路最高速限、匝道速限都「依速限標誌指示」，題目不會給固定數字',[385,724,380]]]],
-['處分時長','吊扣多久、多久不能考照，由短到長。',[
-['#','吊扣駕照'],
-['1–3 個月','肇事無人傷亡卻逃逸',[168]],
-['3–6 個月','違規肇事致人重傷；闖紅燈致人重傷',[190,302]],
-['6 個月','拆消音器，1 年內再犯',[100]],
-['1 年','在平交道超車、迴車、倒車、臨時停車或停車',[149]],
-['1–2 年','酒駕初犯；不停讓行人致人受傷',[80,70,464,569]],
-['2–4 年','酒駕且載未滿 12 歲兒童',[28]],
-['#','吊扣牌照'],
-['1 個月','3 個月內違規記次累計 3 次',[200]],
-['3 個月','駕駛連續開車超過 8 小時，責任在車主',[48]],
-['6 個月','蛇行、競速、拆消音器、不讓緊急車輛（第 243 題）',[81,76,263,243]],
-['2 年','酒駕',[25,70]],
-['#','不能考照・限制'],
-['1 年','酒駕吊銷後重考，只能開裝酒精鎖的車 1 年',[16]],
-['4 年','營業大客車酒駕：吊銷，4 年內不得考領',[90]],
-['5 年','託人代考：查獲起 5 年內不能報考',[336]],
-['12 年','終身吊銷的肇事致死案，執行滿 12 年可申請考照',[396]],
-['終身','酒駕致人重傷或死亡、肇事致人重傷死亡逃逸、抗拒警察取締致人傷亡',[27,44,282,327,289]]]],
-['罰鍰金額','新臺幣，由低到高排。',[
-['500','行人不依號誌穿越（罰行人）',[448]],
-['600–1,200','塞車還開進路口',[497]],
-['600–1,800','左轉沒讓直行車、未到路口中心就搶先左轉；肇事無傷亡車能開卻不移置',[587,588,239,960]],
-['1,000–3,000','肇事無人傷亡，未依規定處置（逃逸再加吊扣駕照 1–3 個月）',[230,963,168]],
-['1,200','開車手持香菸影響他人',[40]],
-['1,200–3,600','捷運共用路口紅燈右轉',[512]],
-['1,200–6,000','不停讓行人（加記點、講習）',[568]],
-['1,500','一般道路未繫安全帶（罰駕駛）',[245]],
-['1,500–3,000','幼童沒坐安全椅',[308]],
-['1,800','不參加道安講習',[378]],
-['1,800–3,000','併排停車',[377]],
-['1,800–5,400','闖紅燈（記 3 點）',[558,559]],
-['2,400–7,200','不讓白手杖、導盲犬的視障者',[467]],
-['3,000','手持手機；6 歲以下兒童單獨留車內',[73,88]],
-['3,000–6,000','高快速公路閃燈按喇叭逼車、未保持安全距離、未繫安全帶',[11,780,374]],
-['3,600–10,800','捷運共用路口闖紅燈',[564]],
-['6,000–3萬','不避讓消防車、救護車',[243,244]],
-['6,000–36,000','超速 40 公里以上',[71]],
-['1萬–10萬','不避讓緊急車輛且致人死傷',[244]],
-['15,000–90,000','在平交道超車、迴車、倒車、臨停、停車',[148,149]],
-['18,000–36,000','不停讓行人致人受傷',[464,569]],
-['3萬–9萬','兩車以上競駛競技',[76]],
-['36,000–60,000','無照駕駛小型車；駕照吊扣期間開車',[594,356]],
-['3萬6千–15萬','酒駕初犯（機車是 1萬8千–12萬）',[20,53,74]],
-['4萬–8萬','小型車駕照開大客車、大貨車、聯結車（車主、駕駛各罰）',[240]],
-['9萬','地磅前未過磅；10 年內第 3 次酒駕是「前次罰鍰 + 9萬」',[861,21]],
-['15萬','10 年內第 2 次酒駕',[47,75]],
-['18萬','拒絕酒測',[42,17,22]],
-['27萬','毒駕拒絕檢測',[39]]]],
-['時間','小時、分鐘、期限、年限。',[
-['#','停車・駕駛'],
-['未滿 3 分鐘','這樣才叫臨時停車',[338]],
-['半秒','按喇叭每次不得超過半秒，也不得連按 3 次以上',[793,792]],
-['2 小時','違規停車被開單後未改正，每 2 小時可再開一次',[375]],
-['4 小時','高速公路服務區、休息站最多停 4 小時（第 900 題說「路肩不得超過 4 小時」是錯的選項）',[180,900]],
-['8 小時','連續開車不可超過 8 小時',[932,48]],
-['7 時–20 時','禁止停車（黃線）的禁止時段；夜間 8 點到清晨 7 點可停',[94,46]],
-['24 小時','禁止臨時停車（紅線）全天禁止',[95,43,222]],
-['#','講習・課程'],
-['4 小時','兒童單獨留車內要上的講習',[87]],
-['15 小時','酒駕防制教育，費用自付',[30,31]],
-['2.5 天 18 小時','終身不得考領者重新考照前的講習',[258]],
-['#','期限'],
-['30 日','收到罰單 30 日內可直接繳款結案',[366]],
-['30 日','不服裁決，裁決書送達後 30 日內提行政訴訟',[370]],
-['30 日','不服車禍鑑定，30 日內申請覆議',[922]],
-['6 個月','車禍發生起 6 個月內申請鑑定',[958]],
-['6 個月','職業駕照因病或出國沒審驗，回來後 6 個月內補辦',[333]],
-['6 個月','講習通知逾期 6 個月仍不去，吊扣駕照',[378]],
-['1 個月','廢棄車公告 1 個月無人認領，當廢棄物清除；定期檢驗逾期 1 個月以上，罰鍰並吊扣牌照',[364,325]],
-['10 年','酒駕「累犯」的計算期間',[23,33]],
-['#','考照資格'],
-['3 個月','考普通小型車駕照，要有 3 個月以上學習經歷',[334]],
-['6 個月','考職業小型車：學習 6 個月以上，或有普通小型車駕照 3 個月以上',[335]],
-['2 年','癲癇患者最近 2 年以上未發作，可考機車及普通小型車',[264,337]],
-['#','檢驗・審驗'],
-['自用小客車','未滿 5 年免驗；5–10 年每年 1 次；10 年以上每年 2 次',[332,355,974,995,1086]],
-['營業車','未滿 5 年每年 1 次；5 年以上每年 2 次',[328]],
-['油氣雙燃料','用 LPG、CNG 的自用小客車，未滿 5 年也要每年驗 1 次',[972]],
-['3 年','未滿 60 歲職業駕照，每 3 年審驗 1 次',[169,220,330]]]],
-['次數・點數・其他','',[
-['3 點','闖紅燈記 3 點',[559]],
-['2 點','貨車超過橋樑載重限制，記駕駛 2 點',[877]],
-['12 點','1 年內記點達 12 點：講習＋吊扣駕照',[52,167]],
-['2 年 2 次','2 年內吊扣駕照 2 次後再被記點：吊銷',[362]],
-['3 次','1 年內闖紅燈 3 次要上矯正講習；營業大型車 2 次就要',[452,453,451]],
-['3 個月 3 次','3 個月內違規記次 3 次：吊扣牌照 1 個月',[200]],
-['2 單響','超車前按喇叭 2 單響或閃燈 1 次，等前車允讓',[737]],
-['0.15 mg/L','吐氣酒精濃度不得達每公升 0.15 毫克',[85]],
-['0','酒精鎖要吐氣酒精濃度 0 才能發動',[36]],
-['9 座','包含駕駛 9 座以下的客車叫小客車',[218,1030]],
-['2 人','小貨車隨車作業人員，除駕駛外不得超過 2 人',[296]],
-['85 / 70 分','筆試 85 分及格、路考 70 分及格',[298,266]],
-['70%','115 年 2 月 28 日起新領牌的自用小客車，前擋隔熱紙可見光透過率 70% 以上',[158]],
-['30%','貨物伸出車後最多不得超過車長 30%',[871]],
-['550 cc','未滿 550 cc 的機車不得上高速公路',[267]],
-['1968 / 1933','1968：高速公路路況與事故通報；1933：平交道緊急通報',[942,906,165]]]]
-];
-// 吊扣・吊銷：[分類, 說明, 列]；列 = [處分, 違規, 題號] 或 ['#', 小標]
-const PUN=[
-['先分清楚','',[
-['吊扣','暫時扣住，期滿發還，不用重考',[]],
-['吊銷','直接作廢，要重新考照；有的還規定幾年內或終身不得考領',[]],
-['駕照','罰「人」：誰開車就罰誰',[]],
-['牌照','罰「車」：就算開別人的車，那台車的牌照一樣被吊扣',[32]],
-['沒入','車子直接充公，比吊銷牌照更重',[]]]],
-['吊扣駕照','由短到長。',[
-['1–3 個月','肇事無人傷亡卻逃逸',[168,342,919]],
-['3–6 個月','違規肇事致人重傷；闖紅燈致人重傷',[190,302]],
-['6 個月','拆消音器，1 年內再犯（初犯是吊扣牌照）',[100]],
-['1 年','在平交道超車、迴車、倒車、臨時停車或停車',[149,360]],
-['1–2 年','酒駕初犯',[80,70,20]],
-['1–2 年','不停讓行人，致人受傷',[464,569]],
-['2–4 年','酒駕且載未滿 12 歲兒童',[28]],
-['#','題目沒寫期間的'],
-['吊扣','闖越平交道',[361]],
-['吊扣','把駕照借給別人開車',[51]],
-['吊扣','讓沒有駕照的人開自己的車',[213,326]],
-['吊扣','1 年內記點達 12 點（另加講習）',[52]],
-['吊扣','不去講習，再通知後逾期 6 個月仍不去',[378]]]],
-['吊銷駕照','',[
-['#','酒駕・毒駕'],
-['吊銷','10 年內第 2 次酒駕',[75]],
-['吊銷','10 年內第 3 次以上酒駕（另公布姓名）',[21]],
-['吊銷','拒絕酒測',[17,22,29,77]],
-['吊銷','毒駕初犯或拒絕檢測（車輛也沒入）',[82]],
-['吊銷＋4 年','營業大客車酒駕，4 年內不得考領',[90]],
-['#','危險駕駛'],
-['吊銷','兩車以上競駛競技',[76]],
-['吊銷','蛇行或危險駕駛，因而肇事',[38]],
-['吊銷','聽到消防車、救護車警號不避讓',[243,244]],
-['吊銷','高快速公路未保持安全距離，致人死亡',[823]],
-['#','肇事・其他'],
-['吊銷','違規肇事致人死亡',[341]],
-['吊銷','逃避過路費，致收費員受傷或死亡',[274]],
-['吊銷','駕照吊扣期間還開車',[356]],
-['吊銷','2 年內吊扣駕照 2 次後又被記點',[362]],
-['吊銷','利用汽車犯罪，判有期徒刑以上確定',[283]]]],
-['吊銷＋終身不得考領','最重的駕照處分。',[
-['終身','酒駕致人重傷或死亡',[27,44,62]],
-['終身','肇事致人重傷或死亡而逃逸',[282,327]],
-['終身','抗拒警察取締，致人受傷或死亡',[289]],
-['#','終身也有例外'],
-['12 年','肇事致死的案子，吊銷執行滿 12 年可申請考照',[396,287]],
-['18 小時','重新考照前要先上 2.5 天共 18 小時講習',[258]],
-['#','容易混淆'],
-['註銷＋5 年','託人代考：駕照註銷，查獲起 5 年內不能報考（不是吊銷）',[336]]]],
-['吊扣牌照','由短到長。',[
-['1 個月','3 個月內違規記次累計 3 次',[200]],
-['3 個月','駕駛連續開車超過 8 小時，責任在車主',[48]],
-['6 個月','蛇行（另加講習）',[81]],
-['6 個月','兩車以上競駛競技（駕照吊銷）',[76]],
-['6 個月','拆除消音器',[263]],
-['6 個月','不避讓緊急車輛（第 243 題）',[243]],
-['2 年','酒駕；開別人的車酒駕也一樣',[25,70,32]],
-['#','題目沒寫期間的'],
-['吊扣','車主明知駕駛酒駕卻不禁止',[78]],
-['吊扣','小型車駕照開大客車、大貨車、聯結車',[240]],
-['吊扣','定期檢驗逾期 1 個月以上',[325]],
-['吊扣','肇事逃逸案，車主無故不到場說明',[368]],
-['扣繳','使用偽造、變造或矇領的牌照（另移置保管）',[353]]]],
-['吊銷牌照','',[
-['吊銷','牌照借給他車，或使用他車的牌照',[358]],
-['吊銷','領了號牌卻不懸掛（另移置保管）',[691]],
-['吊銷','不避讓緊急車輛且致人死傷（第 244 題）',[244]]]],
-['沒入','',[
-['沒入車輛','毒駕初犯或拒絕檢測',[82]],
-['沒入車輛','車主明知駕駛毒駕卻不禁止',[34]],
-['沒入車輛','拼裝車未領牌照上路、報廢車仍上路',[372]],
-['沒入器物','裝高音量喇叭或噪音器物：只沒入喇叭，不是沒入車',[1037]]]],
-['當場移置保管・禁止駕駛','車被拖走保管，或不准繼續開。',[
-['移置保管','酒駕、拒測',[70,17,22,29,75]],
-['移置保管','駕照吊扣期間還開車',[356]],
-['移置保管','應裝酒精鎖的人開沒裝的車',[159]],
-['移置保管','偽造變造牌照、不掛號牌',[353,691]],
-['禁止駕駛','超速 40 公里以上',[89]],
-['禁止駕駛','兩車以上競駛競技',[76]],
-['禁止駕駛','蛇行或危險駕駛因而肇事',[38]],
-['禁止駕駛','無照開大貨車、大客車、聯結車',[373]],
-['禁止行駛','汽車駕照騎重型機車',[164]],
-['禁止行駛','號牌遺失不補發，被舉發後仍開',[395]]]],
-['同一件事，輕重不同','成對記比較不會混。',[
-['吊扣 → 吊銷','酒駕初犯吊扣 1–2 年；10 年內再犯或拒測就吊銷',[80,75,77]],
-['吊扣 → 終身','無人傷亡逃逸吊扣 1–3 個月；致人重傷死亡逃逸吊銷且終身不得考領',[168,327]],
-['吊扣 → 吊銷','違規致人重傷吊扣 3–6 個月；致人死亡吊銷',[190,341]],
-['牌照 → 駕照','拆消音器初犯吊扣牌照 6 個月；1 年內再犯吊扣駕照 6 個月',[263,100]],
-['吊扣 → 吊銷牌照','檢驗逾期吊扣牌照；牌照借他車就吊銷牌照',[325,358]],
-['吊扣牌照 → 沒入','車主明知酒駕不阻止吊扣牌照；明知毒駕不阻止沒入車輛',[78,34]]]]
-];
-const gridView=(DATA,term,intro)=>{let html=`<p class="intro">${intro}</p>`,hit=0;
-for(const [g,note,rows] of DATA){
- const keep=rows.filter(r=>r[0]==='#'||!term||(r[0]+r[1]).includes(term)||r[2].some(n=>String(n)===term));
- const real=keep.filter(r=>r[0]!=='#');if(!real.length)continue;hit+=real.length;
- html+=`<div class="grp"><h2>${esc(g)}</h2>${note?`<span>${esc(note)}</span>`:''}</div><div class="nt">${keep.map((r,i)=>r[0]==='#'?((keep[i+1]&&keep[i+1][0]!=='#')?`<div class="nsub">${esc(r[1])}</div>`:''):`<div class="nr"><div class="nv">${esc(r[0])}</div><div>${esc(r[1])}${r[2].length?`<div>${r[2].map(n=>`<button class="ref" data-go="${n}">${n}</button>`).join('')}</div>`:''}</div></div>`).join('')}</div>`;}
-if(!hit)html+='<div class="empty">找不到符合的項目。</div>';
-return html};
-const numView=term=>gridView(NUM,term,'點題號跳到原題。');
-const punView=term=>gridView(PUN,term,'點題號跳到原題。');
-// 練習模式
+
+// ---------- 深淺色 ----------
+const themeBtn=document.getElementById('theme');
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const syncTheme=()=>{themeBtn.textContent=isDark()?'淺色':'深色';themeBtn.setAttribute('aria-label',isDark()?'切換成淺色':'切換成深色')};
+themeBtn.addEventListener('click',()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;store.set('drv-theme',t);syncTheme()});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme)}catch(e){}
+syncTheme();
+
+// ---------- ★ 不熟 ----------
+const star=new Set(store.get('drv-star-v1',[]));
+const saveStar=()=>store.set('drv-star-v1',[...star]);
+
+// ---------- 歷史紀錄 ----------
+const HK='drv-hist-v1';
+let hist=store.get(HK,[]);
+const addHist=r=>{hist.unshift(r);hist=hist.slice(0,60);store.set(HK,hist)};
+
+// ---------- 路由 ----------
+const ROUTES={
+ 'bank-pen':{area:'bank',sec:'pen',t:'罰鍰與處分'},'bank-crim':{area:'bank',sec:'crim',t:'刑責'},'bank-img':{area:'bank',sec:'img',t:'圖形・手勢'},'bank-other':{area:'bank',sec:'other',t:'其他觀念題'},
+ 'note-table':{area:'note',t:'速查表'},'note-num':{area:'note',t:'數字整理'},'note-pun':{area:'note',t:'吊扣・吊銷'},
+ 'practice':{area:'practice'},'exam':{area:'exam'},'history':{area:'history'}};
+const LEGACY={pen:'bank-pen',crim:'bank-crim',img:'bank-img',other:'bank-other',table:'note-table',num:'note-num',pun:'note-pun',quiz:'practice'};
+const route=()=>{let h=(location.hash||'').slice(1);if(LEGACY[h])h=LEGACY[h];return ROUTES[h]?h:'practice'};
+
+// ---------- 題目卡 ----------
+const BCLS={'罰鍰':'b0','記點':'b0','講習':'b0','吊扣駕照':'b3','吊銷駕照':'b2','終身不得考領':'b2','吊扣牌照':'b1','吊銷牌照':'b2','沒入車輛':'b2','沒入器物':'b1','移置保管':'b1','刑責':'b2'};
+const card=(n,o={})=>{const x=D.q[n];const pk=o.pick;
+ return `<article class="q${o.review?' open':''}" id="${o.review?'r':'q'}-${x.n}" data-n="${x.n}"><div class="qh"><span class="no">第 ${x.n} 題</span>${x.b.map(b=>`<span class="b ${BCLS[b]||'b0'}">${esc(b)}</span>`).join('')}${o.review&&!pk?'<span class="b b2">未作答</span>':''}<button class="star" type="button" data-star="${x.n}" aria-pressed="${star.has(x.n)}" aria-label="標記不熟">★</button></div>${x.img.map(i=>`<img class="pic" loading="lazy" src="${esc(i)}" alt="第${x.n}題圖示">`).join('')}<p class="stem">${esc(x.s)}</p><ol class="op">${x.o.map((t,i)=>`<li data-k="${K[i]}" class="${i+1===x.a?'ok':(pk===i+1?'mine':'')}">${esc(t)}</li>`).join('')}</ol>${o.review?'':`<div class="cat">${esc(x.arch)}｜${esc(x.cat)}</div>`}</article>`};
+const refs=ns=>ns.map(n=>`<button class="ref" type="button" data-go="${n}">${n}</button>`).join('');
+
+// ---------- 題庫分類 ----------
+const INTRO={pen:'依違規類型分組，標籤是正確答案提到的處分。',crim:'刑事責任題。',img:'有圖的題目，加上手勢文字題。',other:'依官方分類排列。'};
+const bankView=sec=>{
+ const term=qs.value.trim(),so=starBtn.getAttribute('aria-pressed')==='true';
+ const s=D.sections.find(x=>x.id===sec);let html=`<p class="intro">${INTRO[sec]}</p>`,total=0;
+ for(const g of s.groups){
+  const nums=g.q.filter(n=>{const x=D.q[n];if(so&&!star.has(n))return false;if(!term)return true;return String(n)===term||(x.s+x.o.join('')+x.b.join('')).includes(term)});
+  if(!nums.length)continue;total+=nums.length;
+  html+=`<div class="grp"><h2>${esc(g.t)}</h2><span>${nums.length} 題</span></div><div class="list">${nums.map(n=>card(n)).join('')}</div>`;
+ }
+ if(!total)html+=`<div class="empty">${so?'這一類還沒有標記 ★ 的題目。':'找不到符合的題目。'}</div>`;
+ return html};
+
+// ---------- 重點整理 ----------
+const CRIM=[['無照駕駛或酒駕致人傷亡','加重其刑至 1/2',[79]],['行經行人穿越道不讓行人致人傷亡','加重其刑至 1/2',[72,470]],['依規定行駛，行人或慢車擅自進入快車道致人傷亡','減輕其刑',[369]],['因疏忽致人死傷','刑事及民事責任都要負',[286]]];
+const tableView=()=>{const term=qs.value.trim();let html='<p class="intro">金額單位：新臺幣元。點題號跳到原題。</p>',hit=0;
+ for(const [g,rows] of QT){const keep=rows.filter(r=>!term||r.slice(0,4).join('').includes(term)||r[4].some(n=>String(n)===term));if(!keep.length)continue;hit+=keep.length;
+  html+=`<div class="grp"><h2>${esc(g)}</h2></div><div class="tb"><table><thead><tr><th>違規</th><th>罰鍰</th><th>駕照</th><th>牌照・車輛・其他</th></tr></thead><tbody>${keep.map(r=>`<tr><td>${esc(r[0])}<div>${refs(r[4])}</div></td><td data-l="罰鍰">${esc(r[1])}</td><td data-l="駕照">${esc(r[2])}</td><td data-l="牌照・其他">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>`}
+ if(!term)html+=`<p class="note">第 243、244 題對「不避讓緊急車輛」寫法不同：243 題含吊銷駕照、吊扣牌照 6 個月；244 題是未肇事罰 6,000–3萬、致人死傷罰 1萬–10萬並吊銷駕照及牌照。考試依各題選項作答。</p><div class="grp"><h2>刑責重點</h2></div><div class="tb"><table><thead><tr><th>情況</th><th>刑責</th><th></th><th></th></tr></thead><tbody>${CRIM.map(r=>`<tr><td>${esc(r[0])}<div>${refs(r[2])}</div></td><td data-l="刑責">${esc(r[1])}</td><td></td><td></td></tr>`).join('')}</tbody></table></div>`;
+ else if(!hit)html+='<div class="empty">找不到符合的項目。</div>';
+ return html};
+const gridView=DATA=>{const term=qs.value.trim();let html='<p class="intro">點題號跳到原題。</p>',hit=0;
+ for(const [g,note,rows] of DATA){
+  const keep=rows.filter(r=>r[0]==='#'||!term||(r[0]+r[1]).includes(term)||r[2].some(n=>String(n)===term));
+  const real=keep.filter(r=>r[0]!=='#');if(!real.length)continue;hit+=real.length;
+  html+=`<div class="grp"><h2>${esc(g)}</h2>${note?`<span>${esc(note)}</span>`:''}</div><div class="nt">${keep.map((r,i)=>r[0]==='#'?((keep[i+1]&&keep[i+1][0]!=='#')?`<div class="nsub">${esc(r[1])}</div>`:''):`<div class="nr"><div class="nv">${esc(r[0])}</div><div>${esc(r[1])}${r[2].length?`<div>${refs(r[2])}</div>`:''}</div></div>`).join('')}</div>`}
+ if(!hit)html+='<div class="empty">找不到符合的項目。</div>';
+ return html};
+
+// ---------- 題目範圍 ----------
 const refsOf=DATA=>{const s=new Set();for(const [,,rows] of DATA)for(const r of rows)if(r[0]!=='#')for(const n of r[2])s.add(n);return [...s]};
 const PUNB=['吊扣駕照','吊銷駕照','吊扣牌照','吊銷牌照','沒入車輛','終身不得考領'];
 const secQ=id=>()=>{const s=D.sections.find(x=>x.id===id);return s?s.groups.flatMap(g=>g.q):[]};
 const QSETS=[
  {id:'num',t:'數字題',get:()=>refsOf(NUM)},
  {id:'pun',t:'吊扣・吊銷題',get:()=>{const s=new Set(refsOf(PUN));for(const x of Object.values(D.q))if(x.b.some(b=>PUNB.includes(b)))s.add(x.n);return [...s]}},
- {id:'pen',t:'罰鍰與處分',get:secQ('pen')},
- {id:'crim',t:'刑責',get:secQ('crim')},
- {id:'img',t:'圖形・手勢',get:secQ('img')},
- {id:'other',t:'其他觀念題',get:secQ('other')},
- {id:'star',t:'★ 不熟的題',get:()=>[...star]},
- {id:'all',t:'全部題目',get:()=>Object.keys(D.q).map(Number)}];
-const Z={phase:'setup',sel:new Set(['num','pun']),n:20,list:[],i:0,pick:{},auto:true};
+ {id:'pen',t:'罰鍰與處分',get:secQ('pen')},{id:'crim',t:'刑責',get:secQ('crim')},{id:'img',t:'圖形・手勢',get:secQ('img')},{id:'other',t:'其他觀念題',get:secQ('other')},
+ {id:'star',t:'★ 不熟的題',get:()=>[...star]},{id:'all',t:'全部題目',get:()=>Object.keys(D.q).map(Number)}];
+
+// ---------- 練習 ----------
+const Z={phase:'setup',sel:new Set(store.get('drv-psel',['num','pun'])),n:20,list:[],i:0,pick:{},auto:true,label:'',start:0,saved:false};
 const pool=()=>{const s=new Set();for(const q of QSETS)if(Z.sel.has(q.id))for(const n of q.get())s.add(n);return [...s]};
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const startQuiz=list=>{Z.list=list;Z.i=0;Z.pick={};Z.phase=list.length?'run':'setup';render();window.scrollTo({top:document.querySelector('.bar').offsetTop})};
-const quizView=()=>{
+const selLabel=()=>QSETS.filter(q=>Z.sel.has(q.id)).map(q=>q.t).join('、');
+const startPractice=(list,label)=>{Z.list=list;Z.i=0;Z.pick={};Z.label=label;Z.start=Date.now();Z.saved=false;Z.phase=list.length?'run':'setup';if(route()!=='practice')location.hash='practice';else{render();toTop()}};
+const finishPractice=()=>{Z.phase='done';const ans=Z.list.filter(n=>Z.pick[n]!==undefined);if(!Z.saved&&ans.length){Z.saved=true;const ok=ans.filter(n=>Z.pick[n]===D.q[n].a).length;
+ addHist({id:Date.now(),ts:Date.now(),mode:'practice',label:Z.label,total:Z.list.length,answered:ans.length,correct:ok,secs:Math.round((Date.now()-Z.start)/1000),wrong:ans.filter(n=>Z.pick[n]!==D.q[n].a).map(n=>[n,Z.pick[n]])})}};
+const practiceView=()=>{
  if(Z.phase==='setup'){const p=pool().length;
-  return `<div class="qzbox"><h2 class="qzt">選範圍</h2><div class="chips">${QSETS.map(q=>`<button class="chip" data-qset="${q.id}" aria-pressed="${Z.sel.has(q.id)}">${esc(q.t)}<span>${q.get().length}</span></button>`).join('')}</div>
-  <h2 class="qzt">題數</h2><div class="chips">${[10,20,50,0].map(n=>`<button class="chip" data-qn="${n}" aria-pressed="${Z.n===n}">${n?n+' 題':'全部'}</button>`).join('')}</div>
+  return `<div class="box"><h2 class="bt">選範圍</h2><div class="chips">${QSETS.map(q=>`<button class="chip" type="button" data-qset="${q.id}" aria-pressed="${Z.sel.has(q.id)}">${esc(q.t)}<span>${q.get().length}</span></button>`).join('')}</div>
+  <h2 class="bt">題數</h2><div class="chips">${[10,20,50,0].map(n=>`<button class="chip" type="button" data-qn="${n}" aria-pressed="${Z.n===n}">${n?n+' 題':'全部'}</button>`).join('')}</div>
   <label class="auto"><input type="checkbox" id="qauto" ${Z.auto?'checked':''}> 答錯的題自動加 ★</label>
-  <button class="go" data-act="start" ${p?'':'disabled'}>開始作答（範圍內共 ${p} 題）</button></div>`}
- if(Z.phase==='run'){const n=Z.list[Z.i],x=D.q[n],pk=Z.pick[n],ok=Object.entries(Z.pick).filter(([k,v])=>v===D.q[k].a).length,k=['(1)','(2)','(3)'];
-  return `<div class="qzbar"><span>第 ${Z.i+1} / ${Z.list.length} 題</span><span>答對 ${ok}</span><button class="ref" data-act="quit">結束</button></div><div class="qzbar2"><i style="width:${(Z.i/Z.list.length*100).toFixed(1)}%"></i></div>
+  <button class="go" type="button" data-act="pstart" ${p?'':'disabled'}>開始練習（範圍內共 ${p} 題）</button></div>`}
+ if(Z.phase==='run'){const n=Z.list[Z.i],x=D.q[n],pk=Z.pick[n],ok=Object.entries(Z.pick).filter(([k,v])=>v===D.q[k].a).length;
+  return `<div class="qzbar"><span>練習 ${Z.i+1} / ${Z.list.length}</span><span>答對 ${ok}</span><button class="ref" type="button" data-act="pquit">結束</button></div><div class="prog"><i style="width:${(Z.i/Z.list.length*100).toFixed(1)}%"></i></div>
   <article class="qz"><div class="no">第 ${x.n} 題</div>${x.img.map(i=>`<img class="pic" src="${esc(i)}" alt="第${x.n}題圖示">`).join('')}<p class="stem">${esc(x.s)}</p>
-  <div class="opts">${x.o.map((o,i)=>{const c=pk?(i+1===x.a?' right':(i+1===pk?' wrong':'')):'';return `<button class="opt${c}" data-ans="${i+1}" ${pk?'disabled':''}><b>${k[i]}</b>${esc(o)}</button>`}).join('')}</div>
-  ${pk?`<div class="fb ${pk===x.a?'y':'n'}">${pk===x.a?'答對了':'答錯了，正確答案是 '+k[x.a-1]}</div><button class="go" data-act="next">${Z.i+1<Z.list.length?'下一題':'看結果'}</button>`:''}</article>`}
- const wrong=Z.list.filter(n=>Z.pick[n]!==undefined&&Z.pick[n]!==D.q[n].a),done=Z.list.filter(n=>Z.pick[n]!==undefined).length,ok=done-wrong.length;
- return `<div class="qzbox"><div class="score">${ok}<small> / ${done} 題答對</small></div><p class="intro">${done?Math.round(ok/done*100)+'%':''}${wrong.length&&Z.auto?'，答錯的題已加 ★':''}</p>
- <div class="chips">${wrong.length?`<button class="go" data-act="redo">只練答錯的 ${wrong.length} 題</button>`:''}<button class="go alt" data-act="again">同範圍再來一次</button><button class="go alt" data-act="setup">換範圍</button></div></div>
- ${wrong.length?`<div class="grp"><h2>答錯的題</h2><span>${wrong.length} 題</span></div><div class="list">${wrong.map(card).join('')}</div>`:''}`;
-};
-const quizClick=e=>{
- const qs_=e.target.closest('[data-qset]');if(qs_){const id=qs_.dataset.qset;Z.sel.has(id)?Z.sel.delete(id):Z.sel.add(id);render();return true}
- const qn=e.target.closest('[data-qn]');if(qn){Z.n=+qn.dataset.qn;render();return true}
- if(e.target.id==='qauto'){Z.auto=e.target.checked;return true}
- const an=e.target.closest('[data-ans]');if(an&&Z.phase==='run'){const n=Z.list[Z.i];if(Z.pick[n]===undefined){Z.pick[n]=+an.dataset.ans;if(Z.pick[n]!==D.q[n].a&&Z.auto){star.add(n);saveStar()}render()}return true}
- const a=e.target.closest('[data-act]');if(!a)return false;const act=a.dataset.act;
- if(act==='start'){const p=shuffle(pool());startQuiz(Z.n?p.slice(0,Z.n):p)}
- else if(act==='next'){if(Z.i+1<Z.list.length)Z.i++;else Z.phase='done';render();window.scrollTo({top:document.querySelector('.bar').offsetTop})}
- else if(act==='quit'){Z.phase='done';render()}
- else if(act==='redo')startQuiz(shuffle(Z.list.filter(n=>Z.pick[n]!==undefined&&Z.pick[n]!==D.q[n].a)))
- else if(act==='again')startQuiz(shuffle(pool()).slice(0,Z.n||undefined))
- else if(act==='setup'){Z.phase='setup';render()}
- return true};
+  <div class="opts">${x.o.map((t,i)=>{const c=pk?(i+1===x.a?' right':(i+1===pk?' wrong':'')):'';return `<button class="opt${c}" type="button" data-pans="${i+1}" ${pk?'disabled':''}><b>${K[i]}</b>${esc(t)}</button>`}).join('')}</div>
+  ${pk?`<div class="fb ${pk===x.a?'y':'n'}">${pk===x.a?'答對了':'答錯了，正確答案是 '+K[x.a-1]}</div><div class="stick"><button class="go" type="button" data-act="pnext">${Z.i+1<Z.list.length?'下一題':'看結果'}</button></div>`:''}</article>`}
+ const ans=Z.list.filter(n=>Z.pick[n]!==undefined),wrong=ans.filter(n=>Z.pick[n]!==D.q[n].a),ok=ans.length-wrong.length;
+ return `<div class="box"><div class="score">${ok}<small> / ${ans.length} 題答對</small></div><p class="intro">${ans.length?Math.round(ok/ans.length*100)+'%':''}${wrong.length&&Z.auto?'，答錯的題已加 ★':''}${ans.length?'，已存入紀錄':''}</p>
+ <div class="row">${wrong.length?`<button class="go" type="button" data-act="predo">只練答錯的 ${wrong.length} 題</button>`:''}<button class="go alt" type="button" data-act="pagain">同範圍再來一次</button><button class="go alt" type="button" data-act="psetup">換範圍</button></div></div>
+ ${wrong.length?`<div class="grp"><h2>答錯的題</h2><span>${wrong.length} 題</span></div><div class="list">${wrong.map(n=>card(n,{review:true,pick:Z.pick[n]})).join('')}</div>`:''}`};
 
+// ---------- 模擬考 ----------
+const EN=50,PASS=85;
+const E={phase:'intro',list:[],pick:{},i:0,start:0,end:0,saved:false};
+const buildExam=()=>{const by={};for(const x of Object.values(D.q))(by[x.arch]=by[x.arch]||[]).push(x.n);
+ const keys=Object.keys(by),tot=Object.values(by).reduce((a,v)=>a+v.length,0);
+ const raw=keys.map(k=>({k,v:EN*by[k].length/tot}));raw.forEach(r=>r.n=Math.floor(r.v));let left=EN-raw.reduce((a,r)=>a+r.n,0);
+ raw.slice().sort((a,b)=>(b.v-b.n)-(a.v-a.n)).forEach(r=>{if(left>0){r.n++;left--}});
+ return shuffle(raw.flatMap(r=>shuffle(by[r.k].slice()).slice(0,r.n)))};
+let tick=null;
+const stopTick=()=>{if(tick){clearInterval(tick);tick=null}};
+const startTick=()=>{stopTick();tick=setInterval(()=>{const t=document.getElementById('etime');if(t)t.textContent=mmss((Date.now()-E.start)/1000);else stopTick()},1000)};
+const examScore=()=>{const ok=E.list.filter(n=>E.pick[n]===D.q[n].a).length;return {ok,score:ok*(100/EN)}};
+const submitExam=()=>{E.phase='done';E.end=Date.now();stopTick();const {ok,score}=examScore();
+ const wrong=E.list.filter(n=>E.pick[n]!==D.q[n].a);
+ if(!E.saved){E.saved=true;for(const n of wrong)star.add(n);saveStar();
+  addHist({id:Date.now(),ts:Date.now(),mode:'exam',label:'模擬考 50 題',total:EN,answered:E.list.filter(n=>E.pick[n]!==undefined).length,correct:ok,score,secs:Math.round((E.end-E.start)/1000),wrong:wrong.map(n=>[n,E.pick[n]||0])})}
+ render();toTop()};
+const examView=()=>{
+ if(E.phase==='intro')return `<div class="box"><h2 class="bt">模擬考</h2><ul class="rules"><li>50 題選擇題，每題 2 分，85 分及格（答對 43 題以上）。</li><li>依官方三大架構的比例，從 1090 題隨機抽題。</li><li>交卷前不顯示答案，可以前後跳題、改答案。</li><li>正式考試另有 5 題危險感知影片題，本站以題庫題代替。</li><li>答錯的題自動加 ★，成績存進「紀錄」。</li></ul><button class="go" type="button" data-act="estart">開始考試</button></div>`;
+ if(E.phase==='run'){const n=E.list[E.i],x=D.q[n],pk=E.pick[n],done=E.list.filter(k=>E.pick[k]!==undefined).length;
+  return `<div class="qzbar"><span>第 ${E.i+1} / ${EN} 題</span><span>已作答 ${done}</span><span class="timer" id="etime">${mmss((Date.now()-E.start)/1000)}</span><button class="ref" type="button" data-act="esubmit">交卷</button></div>
+  <div class="grid">${E.list.map((k,j)=>`<button type="button" data-ej="${j}" class="${j===E.i?'cur ':''}${E.pick[k]!==undefined?'done':''}" aria-label="第${j+1}題">${j+1}</button>`).join('')}</div>
+  <article class="qz"><div class="no">第 ${E.i+1} 題</div>${x.img.map(i=>`<img class="pic" src="${esc(i)}" alt="圖示">`).join('')}<p class="stem">${esc(x.s)}</p>
+  <div class="opts">${x.o.map((t,i)=>`<button class="opt${pk===i+1?' sel':''}" type="button" data-eans="${i+1}"><b>${K[i]}</b>${esc(t)}</button>`).join('')}</div>
+  <div class="stick"><button class="go alt" type="button" data-act="eprev" ${E.i===0?'disabled':''}>上一題</button>${E.i+1<EN?`<button class="go" type="button" data-act="enext">下一題</button>`:`<button class="go" type="button" data-act="esubmit">交卷</button>`}</div></article>`}
+ const {ok,score}=examScore(),pass=score>=PASS,wrong=E.list.filter(n=>E.pick[n]!==D.q[n].a);
+ return `<div class="box"><div class="score">${score}<small> 分</small></div><span class="verdict ${pass?'pass':'fail'}">${pass?'及格':'不及格'}</span><p class="intro">答對 ${ok} / ${EN} 題・用時 ${mmss((E.end-E.start)/1000)}・已存入紀錄</p>
+ <div class="grid">${E.list.map((k,j)=>`<button type="button" data-rgo="${k}" class="${E.pick[k]===D.q[k].a?'o':'x'}" aria-label="第${j+1}題">${j+1}</button>`).join('')}</div>
+ <div class="row">${wrong.length?`<button class="go" type="button" data-act="ewrong">練習答錯的 ${wrong.length} 題</button>`:''}<button class="go alt" type="button" data-act="estart">再考一次</button><a class="go alt" href="#history" style="text-decoration:none;display:flex;align-items:center">看紀錄</a></div></div>
+ ${wrong.length?`<div class="grp"><h2>答錯與未作答</h2><span>${wrong.length} 題</span></div><div class="list">${wrong.map(n=>card(n,{review:true,pick:E.pick[n]})).join('')}</div>`:''}`};
 
-const INTRO={pen:'依違規類型分組。',crim:'刑事責任題。',img:'有圖的題目＋手勢文字題。',other:'依官方分類排列。'};
-const render=()=>{
- const id=(location.hash||'#table').slice(1);const tab=TABS.find(t=>t.id===id)?id:'table';
- tabsEl.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.id===tab));document.body.classList.toggle('quizmode',tab==='quiz');
- const term=qs.value.trim(),so=document.getElementById('staronly').getAttribute('aria-pressed')==='true';
- if(!D){return}
- if(tab==='quiz'){main.innerHTML=quizView();return}
- if(tab==='num'){main.innerHTML=numView(term);return}
- if(tab==='pun'){main.innerHTML=punView(term);return}
- if(tab==='table'&&!term&&!so){main.innerHTML=tableView();return}
- const secs=tab==='table'?D.sections:D.sections.filter(s=>s.id===tab);
- let html=tab!=='table'?`<p class="intro">${INTRO[tab]}</p>`:'',total=0;
- for(const s of secs)for(const g of s.groups){
-  const nums=g.q.filter(n=>{const x=D.q[n];if(so&&!star.has(n))return false;if(!term)return true;return String(n)===term||(x.s+x.o.join('')+x.b.join('')).includes(term)});
-  if(!nums.length)continue;total+=nums.length;
-  html+=`<div class="grp"><h2>${esc(tab==='table'?s.t+'｜'+g.t:g.t)}</h2><span>${nums.length} 題</span></div><div class="list">${nums.map(card).join('')}</div>`;
- }
- if(!total)html+=`<div class="empty">${so?'這裡還沒有標記 ★ 的題目。':'找不到符合的題目。'}</div>`;
- main.innerHTML=html;
+// ---------- 紀錄 ----------
+let openH=null;
+const fmtDate=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const histView=()=>{
+ if(!hist.length)return `<div class="empty">還沒有紀錄。完成一次練習或模擬考後，成績會出現在這裡。</div>`;
+ const ex=hist.filter(h=>h.mode==='exam'),last=ex.slice(0,12).reverse();
+ const avg=ex.length?Math.round(ex.reduce((a,h)=>a+h.score,0)/ex.length):0,best=ex.length?Math.max(...ex.map(h=>h.score)):0;
+ let html=`<div class="stats"><div><b>${ex.length}</b><small>模擬考次數</small></div><div><b>${ex.length?avg:'–'}</b><small>平均分數</small></div><div><b>${ex.length?best:'–'}</b><small>最高分</small></div></div>`;
+ if(last.length)html+=`<div class="grp" style="margin-top:4px"><h2>最近模擬考</h2><span>虛線是 85 分及格線</span></div><div class="bars"><div class="pl" style="bottom:${8+0.85*72}px"></div>${last.map(h=>`<i class="${h.score>=PASS?'':'f'}" style="height:${Math.max(3,h.score/100*72)}px"><span>${h.score}</span></i>`).join('')}</div>`;
+ html+=`<div class="grp"><h2>全部紀錄</h2><span>${hist.length} 筆，點一下看錯題</span></div><div class="hist">`;
+ for(const h of hist){const isE=h.mode==='exam',val=isE?h.score:(h.answered?Math.round(h.correct/h.answered*100)+'%':'–'),fail=isE?h.score<PASS:false;
+  html+=`<button class="hi" type="button" data-hid="${h.id}" aria-expanded="${openH===h.id}"><b>${isE?'模擬考':'練習'}・${esc(h.label)}</b><span class="s${fail?' f':''}">${val}</span><small>${fmtDate(h.ts)}・答對 ${h.correct}/${h.answered}${h.total>h.answered?`（共 ${h.total} 題）`:''}・${mmss(h.secs)}</small></button>`;
+  if(openH===h.id){const w=h.wrong.filter(([n])=>D.q[n]);html+=w.length?`<div class="row" style="margin:4px 0"><button class="go" type="button" data-act="hwrong" data-hw="${h.id}">練習這次錯的 ${w.length} 題</button></div><div class="list">${w.map(([n,p])=>card(n,{review:true,pick:p||undefined})).join('')}</div>`:'<div class="empty">這次全對。</div>'}}
+ html+=`</div><div class="row" style="margin-top:18px"><button class="go alt" type="button" data-act="hclear">清除全部紀錄</button></div>`;
+ return html};
+
+// ---------- 對話框 ----------
+const ask=(msg,okText,onOk)=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true"><p></p><div class="row"><button class="go alt" type="button" data-x="0">取消</button><button class="go warn" type="button" data-x="1"></button></div></div>`;
+ d.querySelector('p').textContent=msg;d.querySelector('[data-x="1"]').textContent=okText;
+ d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(e.target===d||b){d.remove();if(b&&b.dataset.x==='1')onOk()}});document.body.appendChild(d);d.querySelector('[data-x="1"]').focus()};
+
+// ---------- 畫面 ----------
+const toTop=()=>window.scrollTo({top:document.querySelector('.bar').offsetTop});
+const subFor=area=>{
+ if(area==='bank')return D.sections.map(s=>`<a href="#bank-${s.id}" data-r="bank-${s.id}">${esc(ROUTES['bank-'+s.id].t)}<span>${s.groups.reduce((a,g)=>a+g.q.length,0)}</span></a>`).join('');
+ if(area==='note'){const c={'note-table':QT.reduce((a,g)=>a+g[1].length,0),'note-num':NUM.reduce((a,g)=>a+g[2].filter(r=>r[0]!=='#').length,0),'note-pun':PUN.reduce((a,g)=>a+g[2].filter(r=>r[0]!=='#').length,0)};
+  return Object.keys(c).map(r=>`<a href="#${r}" data-r="${r}">${ROUTES[r].t}<span>${c[r]}</span></a>`).join('')}
+ return ''};
+let lastArea=null;
+const render=()=>{if(!D)return;
+ const r=route(),R=ROUTES[r];
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.area===R.area));
+ if(lastArea!==R.area){subEl.innerHTML=subFor(R.area);lastArea=R.area}
+ subEl.querySelectorAll('a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.r===r));
+ ctl.hidden=!(R.area==='bank'||R.area==='note');hideBtn.hidden=starBtn.hidden=R.area!=='bank';
+ document.body.classList.toggle('hide',R.area==='bank'&&hideBtn.getAttribute('aria-pressed')==='true');
+ if(R.area!=='exam'||E.phase!=='run')stopTick();
+ if(R.area==='bank')main.innerHTML=bankView(R.sec);
+ else if(r==='note-table')main.innerHTML=tableView();
+ else if(r==='note-num')main.innerHTML=gridView(NUM);
+ else if(r==='note-pun')main.innerHTML=gridView(PUN);
+ else if(r==='practice')main.innerHTML=practiceView();
+ else if(r==='exam'){main.innerHTML=examView();if(E.phase==='run'&&!tick)startTick()}
+ else main.innerHTML=histView();
 };
+
+// ---------- 跳到題目 ----------
 let pend=null;
 const toPend=()=>{const n=pend;pend=null;const el=document.getElementById('q-'+n);if(!el)return;const f=()=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-document.querySelector('.bar').offsetHeight-10);f();setTimeout(f,300);setTimeout(f,900);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)};
-const go=n=>{const sid=where[n];if(!sid)return;qs.value='';document.getElementById('staronly').setAttribute('aria-pressed','false');pend=n;if(location.hash!=='#'+sid){location.hash=sid}else{render();toPend()}};
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const s of d.sections)for(const g of s.groups)for(const n of g.q)where[n]=s.id;
- const cnt={};for(const s of d.sections)cnt[s.id]=s.groups.reduce((a,g)=>a+g.q.length,0);
- tabsEl.innerHTML=TABS.map(t=>`<a href="#${t.id}" data-id="${t.id}">${t.t}${cnt[t.id]?`<span>${cnt[t.id]}</span>`:''}</a>`).join('');
- render();}).catch(()=>{main.innerHTML='<div class="empty">題庫讀取失敗，請重新整理頁面。</div>'});
-window.addEventListener('hashchange',()=>{render();if(pend)toPend();else window.scrollTo({top:document.querySelector('.bar').offsetTop})});
+const go=n=>{const sid=where[n];if(!sid)return;qs.value='';starBtn.setAttribute('aria-pressed','false');pend=n;const h='bank-'+sid;if(route()!==h)location.hash=h;else{render();toPend()}};
+
+// ---------- 事件 ----------
+window.addEventListener('hashchange',()=>{render();if(pend)toPend();else toTop()});
 let tmr;qs.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(render,200)});
-document.getElementById('hide').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);document.body.classList.toggle('hide',on);document.querySelectorAll('.q.open').forEach(q=>q.classList.remove('open'))});
-document.getElementById('staronly').addEventListener('click',e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);render()});
-main.addEventListener('click',e=>{
- if((location.hash||'#table').slice(1)==='quiz'&&quizClick(e))return;
- const r=e.target.closest('[data-go]');if(r){go(+r.dataset.go);return}
- const s=e.target.closest('[data-star]');if(s){const n=+s.dataset.star;star.has(n)?star.delete(n):star.add(n);s.setAttribute('aria-pressed',star.has(n));saveStar();return}
- const q=e.target.closest('.q');if(q&&document.body.classList.contains('hide'))q.classList.toggle('open');
+hideBtn.addEventListener('click',()=>{const on=hideBtn.getAttribute('aria-pressed')!=='true';hideBtn.setAttribute('aria-pressed',on);document.querySelectorAll('.q.open:not([id^="r-"])').forEach(q=>q.classList.remove('open'));render()});
+starBtn.addEventListener('click',()=>{starBtn.setAttribute('aria-pressed',starBtn.getAttribute('aria-pressed')!=='true');render()});
+main.addEventListener('click',e=>{const t=e.target;
+ const g=t.closest('[data-go]');if(g){go(+g.dataset.go);return}
+ const s=t.closest('[data-star]');if(s){const n=+s.dataset.star;star.has(n)?star.delete(n):star.add(n);s.setAttribute('aria-pressed',star.has(n));saveStar();return}
+ // 練習
+ const qset=t.closest('[data-qset]');if(qset){const id=qset.dataset.qset;Z.sel.has(id)?Z.sel.delete(id):Z.sel.add(id);store.set('drv-psel',[...Z.sel]);render();return}
+ const qn=t.closest('[data-qn]');if(qn){Z.n=+qn.dataset.qn;render();return}
+ if(t.id==='qauto'){Z.auto=t.checked;return}
+ const pa=t.closest('[data-pans]');if(pa){const n=Z.list[Z.i];if(Z.pick[n]===undefined){Z.pick[n]=+pa.dataset.pans;if(Z.pick[n]!==D.q[n].a&&Z.auto){star.add(n);saveStar()}render()}return}
+ // 模擬考
+ const ea=t.closest('[data-eans]');if(ea){E.pick[E.list[E.i]]=+ea.dataset.eans;render();return}
+ const ej=t.closest('[data-ej]');if(ej){E.i=+ej.dataset.ej;render();return}
+ const rg=t.closest('[data-rgo]');if(rg){const el=document.getElementById('r-'+rg.dataset.rgo);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-document.querySelector('.bar').offsetHeight-10);return}
+ // 紀錄
+ const hi=t.closest('[data-hid]');if(hi){const id=+hi.dataset.hid;openH=openH===id?null:id;render();return}
+ const a=t.closest('[data-act]');
+ if(a){const act=a.dataset.act;
+  if(act==='pstart'){const p=shuffle(pool());startPractice(Z.n?p.slice(0,Z.n):p,selLabel())}
+  else if(act==='pnext'){if(Z.i+1<Z.list.length)Z.i++;else finishPractice();render();toTop()}
+  else if(act==='pquit'){finishPractice();render()}
+  else if(act==='predo')startPractice(shuffle(Z.list.filter(n=>Z.pick[n]!==undefined&&Z.pick[n]!==D.q[n].a)),'答錯重練')
+  else if(act==='pagain'){const p=shuffle(pool());startPractice(Z.n?p.slice(0,Z.n):p,selLabel())}
+  else if(act==='psetup'){Z.phase='setup';render()}
+  else if(act==='estart'){E.list=buildExam();E.pick={};E.i=0;E.start=Date.now();E.end=0;E.saved=false;E.phase='run';render();toTop()}
+  else if(act==='enext'){if(E.i+1<EN)E.i++;render();toTop()}
+  else if(act==='eprev'){if(E.i>0)E.i--;render();toTop()}
+  else if(act==='esubmit'){const left=E.list.filter(n=>E.pick[n]===undefined).length;if(left)ask(`還有 ${left} 題沒作答，確定要交卷嗎？`,'交卷',submitExam);else submitExam()}
+  else if(act==='ewrong')startPractice(shuffle(E.list.filter(n=>E.pick[n]!==D.q[n].a)),'模擬考錯題')
+  else if(act==='hwrong'){const h=hist.find(x=>x.id===+a.dataset.hw);if(h)startPractice(shuffle(h.wrong.map(w=>w[0]).filter(n=>D.q[n])),'紀錄錯題')}
+  else if(act==='hclear')ask('確定要清除全部測驗紀錄嗎？★ 標記會保留。','清除',()=>{hist=[];store.set(HK,hist);openH=null;render()});
+  return}
+ const q=t.closest('.q');if(q&&!q.id.startsWith('r-')&&document.body.classList.contains('hide'))q.classList.toggle('open');
 });
+
+// ---------- 載入 ----------
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const s of d.sections)for(const g of s.groups)for(const n of g.q)where[n]=s.id;
+ const h=(location.hash||'').slice(1);if(LEGACY[h])history.replaceState(null,'','#'+LEGACY[h]);render()}).catch(()=>{main.innerHTML='<div class="empty">題庫讀取失敗，請重新整理頁面。</div>'});
 }
