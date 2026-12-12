@@ -16,7 +16,7 @@ async function serveVideo(request, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
   const range = request.headers.get('Range');
   const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
-  if (!res.ok) return res;
+  if (!res.ok) { const h = new Headers(res.headers); h.set('Cache-Control', 'no-store'); return new Response(res.body, { status: res.status, headers: h }); } // 找不到時不要被快取
   const headers = new Headers(res.headers);
   headers.set('Accept-Ranges', 'bytes');
   headers.delete('Content-Length');
