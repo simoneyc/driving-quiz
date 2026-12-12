@@ -8,7 +8,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
-  // 建好 D1 資料庫後，在這裡加上：
-  // "d1_databases": [{ "binding": "DB", "database_name": "driving-quiz-comments", "database_id": "…" }]
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "driving-quiz-comments", "database_id": "1116cccc-fb12-491b-9118-5c571cdd0e06" }
+  ]
 }
