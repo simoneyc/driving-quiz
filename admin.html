@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>留言管理</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f9,#0b1016);--card:light-dark(#fff,#141c25);--ink:light-dark(#0b1a26,#eaf2f9);--mute:light-dark(#5b6b79,#8fa5b8);--line:light-dark(#d9e1e8,#24303c);--cy:light-dark(#0779b3,#3fd3ff);--red:light-dark(#cc2c4b,#ff6f86)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px}
+input{flex:1 1 240px;font-size:16px}
+button{cursor:pointer;font-weight:700}
+button.danger{color:var(--red)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.c.h{opacity:.65}
+.c header{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.c header b{color:var(--ink)}
+.c p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+ <h1>留言管理</h1>
+ <form class="row" id="login"><input id="tok" type="password" placeholder="管理密碼（ADMIN_TOKEN）" autocomplete="current-password"><button type="submit">登入</button></form>
+ <div class="row"><select id="filter"><option value="reported">被檢舉或隱藏的</option><option value="hidden">只看隱藏的</option><option value="all">全部（最新 200 則）</option></select><button id="reload" type="button">重新整理</button><button id="logout" type="button">登出</button></div>
+ <p class="msg" id="msg">請先輸入管理密碼。</p>
+ <div id="list"></div>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>
