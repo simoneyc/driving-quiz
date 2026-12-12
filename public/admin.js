@@ -1,5 +1,5 @@
 {
-// 留言管理頁：密碼只存在這個分頁（sessionStorage），關掉分頁就要重新輸入
+// Comment admin page: the token is kept only in this tab (sessionStorage) and must be re-entered after closing it
 const $=id=>document.getElementById(id);
 const getTok=()=>{try{return sessionStorage.getItem('drv-admin')||''}catch(e){return ''}};
 const setTok=t=>{try{t?sessionStorage.setItem('drv-admin',t):sessionStorage.removeItem('drv-admin')}catch(e){}};

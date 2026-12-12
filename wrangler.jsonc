@@ -1,5 +1,5 @@
 {
-  // Cloudflare Workers 設定。name 必須和 Cloudflare 上的 Worker 名稱一樣
+  // Cloudflare Workers config. "name" must match the Worker name on Cloudflare
   "name": "driving-quiz",
   "main": "src/index.js",
   "compatibility_date": "2025-06-01",

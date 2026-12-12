@@ -1,12 +1,12 @@
-// 留言 API（Cloudflare Workers）
-// 需要的設定：D1 綁定 DB；Secrets：TURNSTILE_SECRET、ADMIN_TOKEN、RL_SALT
+// Comment API (Cloudflare Workers)
+// Requires: D1 binding DB; secrets TURNSTILE_SECRET, ADMIN_TOKEN, RL_SALT
 //
-// GET  /api/counts                 各題留言數
-// GET  /api/comments?q=題號        某題的留言
-// POST /api/comments               新增留言 {q,name,body,token}
-// POST /api/report                 檢舉 {id}
-// GET  /api/admin?filter=…         管理：列出留言（需 Authorization: Bearer ADMIN_TOKEN）
-// POST /api/admin                  管理：{id, action: hide|show|delete}
+// GET  /api/counts                 comment count per question
+// GET  /api/comments?q=<no>        comments for one question
+// POST /api/comments               post a comment {q, body, token} (name is forced to anonymous)
+// POST /api/report                 report a comment {id}
+// GET  /api/admin?filter=…         admin: list comments (needs Authorization: Bearer ADMIN_TOKEN)
+// POST /api/admin                  admin: {id, action: hide|show|delete}
 
 const BODY_MIN = 2, BODY_MAX = 300, HIDE_AT = 3;
 const LIMITS = { comment: [[3, 10 * 60e3], [20, 24 * 3600e3]], report: [[20, 24 * 3600e3]] };
@@ -16,7 +16,7 @@ const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(dat
 const fail = (msg, status = 400) => json({ error: msg }, status);
 
 const validQ = q => Number.isInteger(q) && ((q >= 1 && q <= 1090) || (q >= 2001 && q <= 2010));
-// 去掉控制字元、零寬字元，合併空白
+// Strip control and zero-width characters, collapse whitespace
 const clean = (s, multiline) => {
   s = String(s ?? '').normalize('NFC').replace(/[​-‏‪-‮⁠-⁯﻿]/g, '');
   s = multiline ? s.replace(/\r\n?/g, '\n').replace(/[^\S\n]+/g, ' ').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
@@ -31,7 +31,7 @@ async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-// 不存 IP：用 IP + 秘密鹽 + 日期 算雜湊，每天都不同、無法反推
+// Never store the IP: hash IP + secret salt + date, so it changes daily and cannot be reversed
 async function visitorHash(request, env) {
   const ip = request.headers.get('cf-connecting-ip') || 'local';
   const day = new Date().toISOString().slice(0, 10);
@@ -50,7 +50,7 @@ const sweep = env => env.DB.prepare('DELETE FROM rl WHERE ts<?').bind(Date.now()
 
 async function verifyTurnstile(token, request, env) {
   const host = new URL(request.url).hostname;
-  if (!env.TURNSTILE_SECRET) return host === 'localhost' || host === '127.0.0.1'; // 只有本機測試可略過
+  if (!env.TURNSTILE_SECRET) return host === 'localhost' || host === '127.0.0.1'; // skip only for local testing
   if (!token || typeof token !== 'string' || token.length > 2048) return false;
   const form = new FormData();
   form.append('secret', env.TURNSTILE_SECRET);
@@ -85,7 +85,7 @@ export async function handleApi(request, env, ctx) {
   const method = request.method;
   if (!env.DB) return fail('留言功能尚未設定', 503);
   try {
-    // ---- 公開 ----
+    // ---- public ----
     if (path === 'counts' && method === 'GET') {
       const { results } = await env.DB.prepare('SELECT q, COUNT(*) AS n FROM comments WHERE hidden=0 GROUP BY q').all();
       const out = {}; for (const r of results) out[r.q] = r.n;
@@ -102,7 +102,7 @@ export async function handleApi(request, env, ctx) {
       const d = await readBody(request);
       if (!d) return fail('格式不正確');
       const q = Number(d.q);
-      const name = '匿名'; // 強制匿名，不收暱稱
+      const name = '匿名'; // always anonymous; nicknames are not accepted
       const body = clean(d.body, true);
       if (!validQ(q)) return fail('題號不正確');
       if (body.length < BODY_MIN) return fail('留言太短了');
@@ -132,7 +132,7 @@ export async function handleApi(request, env, ctx) {
       }
       return json({ ok: true });
     }
-    // ---- 管理 ----
+    // ---- admin ----
     if (path === 'admin') {
       if (!(await isAdmin(request, env))) return fail('沒有權限', 401);
       if (method === 'GET') {

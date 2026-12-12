@@ -1,5 +1,5 @@
 {
-// ---------- 基本工具 ----------
+// ---------- helpers ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -10,7 +10,7 @@ const main=$('main'),ctl=$('ctl'),qs=$('qs'),hideBtn=$('hide'),starBtn=$('staron
 let D=null,where={};
 const EN=50,PASS=85;
 
-// ---------- 圖示 ----------
+// ---------- icons ----------
 const I=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={
  pen:I('<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>'),
@@ -33,7 +33,7 @@ const IC={
  flag:I('<path d="M5 21V4h11l-1.5 4L16 12H5"/>'),
  info:I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')};
 
-// ---------- 深淺色 ----------
+// ---------- light / dark theme ----------
 const themeBtn=$('theme');
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const syncTheme=()=>{themeBtn.innerHTML=isDark()?IC.sun:IC.moon;themeBtn.setAttribute('aria-label',isDark()?'切換成淺色':'切換成深色')};
@@ -42,17 +42,17 @@ themeBtn.addEventListener('click',toggleTheme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncTheme)}catch(e){}
 syncTheme();
 
-// ---------- 個人資料（只存在瀏覽器） ----------
+// ---------- user data (stored in this browser only) ----------
 const star=new Set(store.get('drv-star-v1',[]));
 const saveStar=()=>store.set('drv-star-v1',[...star]);
-const seen=store.get('drv-seen-v1',{}); // 題號 → 1 最近答對 / 0 最近答錯
+const seen=store.get('drv-seen-v1',{}); // question no. -> 1 = last answer right / 0 = last answer wrong
 const mark=(n,ok)=>{seen[n]=ok?1:0;store.set('drv-seen-v1',seen)};
 const wrongList=()=>Object.keys(seen).filter(k=>seen[k]===0).map(Number);
 const HK='drv-hist-v1';
 let hist=store.get(HK,[]);
 const addHist=r=>{hist.unshift(r);hist=hist.slice(0,60);store.set(HK,hist)};
 
-// ---------- 路由 ----------
+// ---------- routing ----------
 const ROUTES={home:{area:'home'},
  'bank-pen':{area:'bank',sec:'pen',t:'罰鍰與處分'},'bank-crim':{area:'bank',sec:'crim',t:'刑責'},'bank-img':{area:'bank',sec:'img',t:'圖形・手勢'},'bank-other':{area:'bank',sec:'other',t:'其他觀念題'},'bank-vid':{area:'bank',sec:'vid',t:'影片題'},
  'note-table':{area:'note',t:'速查表'},'note-num':{area:'note',t:'數字整理'},'note-pun':{area:'note',t:'吊扣・吊銷'},
@@ -62,7 +62,7 @@ const PAGE_SUB={'note-table':'罰鍰・駕照・牌照','note-num':'年齡・距
 const LEGACY={pen:'bank-pen',crim:'bank-crim',img:'bank-img',other:'bank-other',table:'note-table',num:'note-num',pun:'note-pun',quiz:'practice'};
 const route=()=>{let h=(location.hash||'').slice(1);if(LEGACY[h])h=LEGACY[h];return ROUTES[h]?h:'home'};
 
-// ---------- 題目卡 ----------
+// ---------- question card ----------
 const BCLS={'罰鍰':'b0','記點':'b0','講習':'b0','吊扣駕照':'b3','吊銷駕照':'b2','終身不得考領':'b2','吊扣牌照':'b1','吊銷牌照':'b2','沒入車輛':'b2','沒入器物':'b1','移置保管':'b1','刑責':'b2'};
 const card=(n,o={})=>{const x=D.q[n];const pk=o.pick;
  return `<article class="q${o.review?' open':''}" id="${o.review?'r':'q'}-${x.n}" data-n="${x.n}"><div class="qh"><span class="no">${x.code||'#'+x.n}</span>${x.b.map(b=>`<span class="b ${BCLS[b]||'b0'}">${esc(b)}</span>`).join('')}${o.unans?'<span class="b b2">未作答</span>':''}${cmtBtn(x.n)}<button class="star" type="button" data-star="${x.n}" aria-pressed="${star.has(x.n)}" aria-label="收藏">★</button></div>${media(x,true)}<p class="stem">${esc(x.s)}</p><ol class="op">${x.o.map((t,i)=>`<li data-k="${K[i]}" class="${i+1===x.a?'ok':(pk===i+1?'mine':'')}">${esc(t)}</li>`).join('')}</ol>${o.review?'':`<div class="cat">${esc(x.arch)}｜${esc(x.cat)}</div>`}</article>`};
@@ -72,7 +72,7 @@ const secCount=id=>{const s=D.sections.find(x=>x.id===id);return s?s.groups.redu
 const rowCount=DATA=>DATA.reduce((a,g)=>a+g[2].filter(r=>r[0]!=='#').length,0);
 const qtCount=()=>QT.reduce((a,g)=>a+g[1].length,0);
 
-// ---------- 首頁 ----------
+// ---------- home ----------
 const gauge=v=>{const cx=100,cy=100,r=78,a0=150,sweep=240,pt=(deg,rr)=>{const t=deg*Math.PI/180;return [cx+rr*Math.cos(t),cy+rr*Math.sin(t)]};
  const f=n=>n.toFixed(1);
  const arc=(from,to,rr)=>{const [x1,y1]=pt(from,rr),[x2,y2]=pt(to,rr);return `M${f(x1)} ${f(y1)}A${rr} ${rr} 0 ${to-from>180?1:0} 1 ${f(x2)} ${f(y2)}`};
@@ -115,7 +115,7 @@ const spark=ex=>{const pts=ex.slice(0,12).reverse();const W=300,H=56;
   svg+=xy.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="${pts[i].score>=PASS?'var(--mint)':'var(--red)'}"/>`).join('')}
  return svg+'</svg>'};
 
-// ---------- 題庫分類 ----------
+// ---------- question bank by category ----------
 const INTRO={vid:'正式考試從這 10 題抽 5 題。',pen:'標籤是正確答案提到的處分。',crim:'刑事責任相關題目。',img:'圖片題與手勢題。',other:'依官方分類排列。'};
 const bankView=sec=>{
  const term=qs.value.trim(),so=starBtn.getAttribute('aria-pressed')==='true';
@@ -128,7 +128,7 @@ const bankView=sec=>{
  if(!total)html+=`<div class="empty">${so?'這一類還沒有收藏的題目。':'找不到符合的題目。'}</div>`;
  return html};
 
-// ---------- 重點整理 ----------
+// ---------- study notes ----------
 const CRIM=[['無照駕駛或酒駕致人傷亡','加重其刑至 1/2',[79]],['行經行人穿越道不讓行人致人傷亡','加重其刑至 1/2',[72,470]],['依規定行駛，行人或慢車擅自進入快車道致人傷亡','減輕其刑',[369]],['因疏忽致人死傷','刑事及民事責任都要負',[286]]];
 const tableView=()=>{const term=qs.value.trim();let html='<p class="intro">金額單位：新臺幣元。點題號跳到原題。</p>',hit=0;
  for(const [g,rows] of QT){const keep=rows.filter(r=>!term||r.slice(0,4).join('').includes(term)||r[4].some(n=>String(n)===term));if(!keep.length)continue;hit+=keep.length;
@@ -144,7 +144,7 @@ const gridView=DATA=>{const term=qs.value.trim();let html='<p class="intro">點�
  if(!hit)html+='<div class="empty">找不到符合的項目。</div>';
  return html};
 
-// ---------- 題目範圍 ----------
+// ---------- question sets ----------
 const refsOf=DATA=>{const s=new Set();for(const [,,rows] of DATA)for(const r of rows)if(r[0]!=='#')for(const n of r[2])s.add(n);return [...s]};
 const PUNB=['吊扣駕照','吊銷駕照','吊扣牌照','吊銷牌照','沒入車輛','終身不得考領'];
 const secQ=id=>()=>{const s=D.sections.find(x=>x.id===id);return s?s.groups.flatMap(g=>g.q):[]};
@@ -154,7 +154,7 @@ const QSETS=[
  {id:'pen',t:'罰鍰與處分',get:secQ('pen')},{id:'crim',t:'刑責',get:secQ('crim')},{id:'img',t:'圖形・手勢',get:secQ('img')},{id:'other',t:'其他觀念題',get:secQ('other')},{id:'vid',t:'影片題',get:secQ('vid')},
  {id:'wrong',t:'錯題本',get:wrongList},{id:'star',t:'收藏',get:()=>[...star]},{id:'fresh',t:'還沒做過的',get:()=>Object.keys(D.q).map(Number).filter(n=>seen[n]===undefined)},{id:'all',t:'全部題目',get:()=>Object.keys(D.q).map(Number)}];
 
-// ---------- 練習 ----------
+// ---------- practice ----------
 const Z={phase:'setup',sel:new Set(store.get('drv-psel',['num','pun'])),n:20,list:[],i:0,pick:{},auto:true,label:'',start:0,saved:false};
 const pool=()=>{const s=new Set();for(const q of QSETS)if(Z.sel.has(q.id))for(const n of q.get())s.add(n);return [...s]};
 const selLabel=()=>QSETS.filter(q=>Z.sel.has(q.id)).map(q=>q.t).join('、');
@@ -177,7 +177,7 @@ const practiceView=()=>{
  <div class="row">${wrong.length?`<button class="go" type="button" data-act="predo">只練答錯的 ${wrong.length} 題</button>`:''}<button class="go alt" type="button" data-act="pagain">同範圍再來一次</button><button class="go alt" type="button" data-act="psetup">換範圍</button></div></div>
  ${wrong.length?`<div class="grp"><h2>答錯的題</h2><span>${wrong.length} 題</span></div><div class="list">${wrong.map(n=>card(n,{review:true,pick:Z.pick[n]})).join('')}</div>`:''}`};
 
-// ---------- 模擬考 ----------
+// ---------- mock exam ----------
 const E={phase:'intro',list:[],pick:{},i:0,start:0,end:0,saved:false};
 const VN=5;
 const buildExam=()=>{const by={},BN=EN-VN;for(const x of Object.values(D.q))if(!x.vid)(by[x.arch]=by[x.arch]||[]).push(x.n);
@@ -209,7 +209,7 @@ const examView=()=>{
  <div class="row">${wrong.length?`<button class="go" type="button" data-act="ewrong">練習答錯的 ${wrong.length} 題</button>`:''}<button class="go alt" type="button" data-act="estart">再考一次</button><a class="go alt" href="#history">看紀錄</a></div></div>
  ${wrong.length?`<div class="grp"><h2>答錯與未作答</h2><span>${wrong.length} 題</span></div><div class="list">${wrong.map(n=>card(n,{review:true,pick:E.pick[n],unans:E.pick[n]===undefined})).join('')}</div>`:''}`};
 
-// ---------- 我的 ----------
+// ---------- my records ----------
 let openH=null;
 const fmtDate=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const histView=()=>{
@@ -232,12 +232,12 @@ const starView=()=>{const s=[...star].filter(n=>D.q[n]).sort((a,b)=>a-b);
  return `<div class="row" style="margin-bottom:8px"><button class="go" type="button" data-act="spractice">練習收藏題（${s.length} 題）</button></div><div class="list">${s.map(n=>card(n)).join('')}</div>`};
 const aboutView=()=>`<div class="about panel"><p>這是非官方整理的學習網站，與交通部公路局無關。題目與答案取自公路局公告的汽車筆試題庫（115.5.29 版，115 年 6 月 30 日起適用），分類與重點整理為本站自行編寫，內容以官方最新題庫為準。</p><p>官方題庫下載：<a href="https://www.thb.gov.tw/News_Download.aspx?n=284&amp;sms=12823" target="_blank" rel="noopener noreferrer">交通部公路局 汽車題庫</a>。危險感知影片題取自公路局 115.6.5 版（10 題），影片版權屬公路局。</p><p>本站不收集個人資料，沒有帳號也沒有追蹤。收藏、錯題本與測驗紀錄都只存在你這台裝置的瀏覽器裡，清除瀏覽資料就會消失。</p></div>`;
 
-// ---------- 對話框 ----------
+// ---------- dialogs ----------
 const ask=(msg,okText,onOk)=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div role="dialog" aria-modal="true"><p></p><div class="row"><button class="go alt" type="button" data-x="0">取消</button><button class="go warn" type="button" data-x="1"></button></div></div>`;
  d.querySelector('p').textContent=msg;d.querySelector('[data-x="1"]').textContent=okText;
  d.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(e.target===d||b){d.remove();if(b&&b.dataset.x==='1')onOk()}});document.body.appendChild(d);d.querySelector('[data-x="1"]').focus()};
 
-// ---------- 畫面 ----------
+// ---------- render ----------
 const toTop=()=>window.scrollTo({top:0});
 const render=()=>{if(!D)return;
  const r=route(),R=ROUTES[r];
@@ -260,13 +260,13 @@ const render=()=>{if(!D)return;
  else main.innerHTML=aboutView();
 };
 
-// ---------- 跳到題目 ----------
+// ---------- jump to question ----------
 let pend=null;
 const headH=()=>document.querySelector('.head').offsetHeight;
 const toPend=()=>{const n=pend;pend=null;const el=$('q-'+n);if(!el)return;const f=()=>window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-headH()-10);f();setTimeout(f,300);setTimeout(f,900);el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)};
 const go=n=>{const sid=where[n];if(!sid)return;qs.value='';starBtn.setAttribute('aria-pressed','false');pend=n;const h='bank-'+sid;if(route()!==h)location.hash=h;else{render();toPend()}};
 
-// ---------- 事件 ----------
+// ---------- events ----------
 window.addEventListener('hashchange',()=>{render();if(pend)toPend();else toTop()});
 let tmr;qs.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(render,200)});
 hideBtn.addEventListener('click',()=>{hideBtn.setAttribute('aria-pressed',hideBtn.getAttribute('aria-pressed')!=='true');render()});
@@ -305,10 +305,10 @@ main.addEventListener('click',e=>{const t=e.target;
  const q=t.closest('.q');if(q&&!q.id.startsWith('r-')&&document.body.classList.contains('hide'))q.classList.toggle('open');
 });
 
-// ---------- 影片讀不到時，改成官方連結 ----------
+// ---------- if a video fails to load, show the official link instead ----------
 document.addEventListener('error',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&!v.dataset.failed){v.dataset.failed='1';const b=v.closest('.vbox');if(b)b.classList.add('nov')}},true);
 
-// ---------- 留言 ----------
+// ---------- comments ----------
 const CM={on:false,counts:{}};
 const SITEKEY=(document.querySelector('meta[name="turnstile-sitekey"]')||{}).content||'';
 const cmtBtn=n=>CM.on?`<button class="cmt" type="button" data-cmt="${n}" aria-label="留言">${IC.chat}${CM.counts[n]?`<span class="num">${CM.counts[n]}</span>`:''}</button>`:'';
@@ -347,7 +347,7 @@ const openComments=n=>{const x=D.q[n];if(!x)return;
 };
 const loadCounts=()=>fetch('/api/counts').then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&typeof j==='object'&&!j.error){CM.on=true;CM.counts=j;render()}}).catch(()=>{});
 
-// ---------- 載入 ----------
+// ---------- boot ----------
 fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const v of VQ)d.q[v.n]={...v,img:[],b:[],arch:'危險感知影片題',cat:'危險感知'};d.sections.splice(3,0,{id:'vid',t:'影片題',groups:[{t:'危險感知影片題',q:VQ.map(v=>v.n)}]});for(const s of d.sections)for(const g of s.groups)for(const n of g.q)where[n]=s.id;
  const h=(location.hash||'').slice(1);if(LEGACY[h])history.replaceState(null,'','#'+LEGACY[h]);render();loadCounts()}).catch(()=>{main.innerHTML='<div class="empty">題庫讀取失敗，請重新整理頁面。</div>'});
 }

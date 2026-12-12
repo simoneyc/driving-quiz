@@ -1,4 +1,4 @@
-// Worker 入口：/api/* 交給留言 API，/video/* 補上分段下載，其餘交給靜態檔案（public/）
+// Worker entry: /api/* goes to the comment API, /video/* adds byte-range support, everything else is served from static assets (public/)
 import { handleApi } from './api.js';
 
 export default {
@@ -10,13 +10,13 @@ export default {
   },
 };
 
-// iPhone / Safari 播放影片時一定會要求「分段下載」（HTTP Range，回 206）。
-// 靜態檔案服務不支援，所以影片由這裡讀出檔案，再切出瀏覽器要的那一段。
+// iPhone / Safari require byte-range requests (HTTP Range -> 206) to play video.
+// The static asset server ignores Range, so we read the file here and return only the requested slice.
 async function serveVideo(request, env) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
   const range = request.headers.get('Range');
   const res = await env.ASSETS.fetch(new Request(request.url, { method: 'GET' }));
-  if (!res.ok) { const h = new Headers(res.headers); h.set('Cache-Control', 'no-store'); return new Response(res.body, { status: res.status, headers: h }); } // 找不到時不要被快取
+  if (!res.ok) { const h = new Headers(res.headers); h.set('Cache-Control', 'no-store'); return new Response(res.body, { status: res.status, headers: h }); } // never cache a miss
   const headers = new Headers(res.headers);
   headers.set('Accept-Ranges', 'bytes');
   headers.delete('Content-Length');
@@ -29,7 +29,7 @@ async function serveVideo(request, env) {
   const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
   let start, end;
   if (m && (m[1] !== '' || m[2] !== '')) {
-    if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; }          // bytes=-500
+    if (m[1] === '') { start = Math.max(0, size - Number(m[2])); end = size - 1; }          // bytes=-500 (suffix range)
     else { start = Number(m[1]); end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1); }
   }
   if (start === undefined || start > end || start >= size) {
